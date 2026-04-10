@@ -1,31 +1,123 @@
-import React from 'react'
+import React, { useState } from "react";
+import logo from "./../../assets/logo.png";
+import { Link } from "react-router-dom";
 
 function Login() {
+  const [state, setState] = useState({
+    passwordLabel: "Password",
+    title: "Sign in to your account",
+    isLoggin: true,
+  });
+
+  const handleForgetPassword = (e) => {
+    e.preventDefault(); // 🔥 prevent form submit
+    setState((prev) => ({
+      ...prev,
+      passwordLabel: "New Password",
+      title: "Update your password",
+      isLoggin: false,
+    }));
+  };
+
   return (
-    <div className="hero bg-base-200 min-h-screen">
-  <div className="hero-content flex-col lg:flex-row-reverse">
-    <div className="text-center lg:text-left">
-      <h1 className="text-5xl font-bold">Login now!</h1>
-      <p className="py-6">
-        Provident cupiditate voluptatem et in. Quaerat fugiat ut assumenda excepturi exercitationem
-        quasi. In deleniti eaque aut repudiandae et a id nisi.
-      </p>
-    </div>
-    <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
-      <div className="card-body">
-        <fieldset className="fieldset">
-          <label className="label">Email</label>
-          <input type="email" className="input" placeholder="Email" />
-          <label className="label">Password</label>
-          <input type="password" className="input" placeholder="Password" />
-          <div><a className="link link-hover">Forgot password?</a></div>
-          <button className="btn btn-neutral mt-4">Login</button>
-        </fieldset>
+    <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8 bg-gray-900">
+      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
+        <img src={logo} alt="DevTinder" className="mx-auto h-20 w-auto" />
+
+        {/* ✅ dynamic title */}
+        <h2 className="mt-10 text-center text-2xl font-bold tracking-tight text-white">
+          {state.title}
+        </h2>
+      </div>
+
+      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+        <form className="space-y-6">
+
+          {/* EMAIL */}
+          <div>
+            <label className="block text-sm font-medium text-gray-100">
+              Email address
+            </label>
+            <div className="mt-2">
+              <input
+                type="email"
+                required
+                className="block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
+              />
+            </div>
+          </div>
+
+          {/* PASSWORD */}
+          <div>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium text-gray-100">
+                {state.passwordLabel}
+              </label>
+
+              {state.isLoggin && (
+                <button
+                  onClick={handleForgetPassword}
+                  type="button"
+                  className="text-sm font-semibold text-indigo-400 hover:text-indigo-300"
+                >
+                  Forgot password?
+                </button>
+              )}
+              {!state.isLoggin && (
+                <div className="text-sm mt-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setState({
+                        passwordLabel: "Password",
+                        title: "Sign in to your account",
+                        isLoggin: true,
+                      })
+                    }
+                    className="text-indigo-400 hover:text-indigo-300"
+                  >
+                    Back to login
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-2">
+              <input
+                type="password"
+                required
+                className="block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
+              />
+            </div>
+          </div>
+
+
+          {/* BUTTON */}
+          <div>
+            <button
+              type="submit"
+              className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+            >
+              {state.isLoggin ? "Sign in" : "Update Password"}
+            </button>
+          </div>
+        </form>
+
+        {/* SIGNUP LINK */}
+        {state.isLoggin && (
+          <p className="mt-10 text-center text-sm text-gray-400">
+            Not a member?{" "}
+            <Link
+              to="/signup"
+              className="font-semibold text-indigo-400 hover:text-indigo-300"
+            >
+              Sign up
+            </Link>
+          </p>
+        )}
       </div>
     </div>
-  </div>
-</div>
-  )
+  );
 }
 
-export default Login
+export default Login;
