@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import logo from "./../../assets/logo.png";
 import { Link } from "react-router-dom";
+import Api from "../../api/api_instance";
 
 function Login() {
   const [state, setState] = useState({
@@ -8,6 +9,10 @@ function Login() {
     title: "Sign in to your account",
     isLoggin: true,
   });
+
+   const [email,setEmail]=useState("")
+   const [password,setPassword]=useState("")
+   const [logingIn,setLogingIn]=useState(true)
 
   const handleForgetPassword = (e) => {
     e.preventDefault(); // 🔥 prevent form submit
@@ -17,7 +22,32 @@ function Login() {
       title: "Update your password",
       isLoggin: false,
     }));
+    setLogingIn(false)
   };
+
+  const handleSubmit=async(e)=>{
+    try {
+      e.preventDefault()
+      if(!email || !password){
+        alert("all fields are required")
+        return
+      }
+
+      const payLoad={
+        emailId:email,
+        password:password
+
+      }
+      let res;
+      if(logingIn){
+      res = await Api.post("/auth/login",payLoad)
+      }else{
+        res = await Api.patch("/auth/forgotpassword",payLoad)
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8 bg-gray-900">
@@ -42,6 +72,8 @@ function Login() {
               <input
                 type="email"
                 required
+                value={email}
+                onChange={(e)=>setEmail(e.target.value)}
                 className="block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
               />
             </div>
@@ -68,11 +100,15 @@ function Login() {
                   <button
                     type="button"
                     onClick={() =>
-                      setState({
+                     {
+                       setState({
                         passwordLabel: "Password",
                         title: "Sign in to your account",
                         isLoggin: true,
                       })
+                      setLogingIn(true)
+
+                     }
                     }
                     className="text-indigo-400 hover:text-indigo-300"
                   >
@@ -86,6 +122,8 @@ function Login() {
               <input
                 type="password"
                 required
+                value={password}
+                onChange={(e)=>setPassword(e.target.value)}
                 className="block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
               />
             </div>
@@ -96,6 +134,7 @@ function Login() {
           <div>
             <button
               type="submit"
+              onClick={handleSubmit}
               className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
             >
               {state.isLoggin ? "Sign in" : "Update Password"}
