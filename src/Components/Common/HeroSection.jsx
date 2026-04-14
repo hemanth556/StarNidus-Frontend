@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import logo2 from "./../../assets/logo.png";
 import logo from "./../../assets/logo2.png";
 import { LoginOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
 
 function HeroSection() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -36,22 +37,22 @@ function HeroSection() {
 
                     {/* DESKTOP MENU */}
                     {/* <div className="hidden lg:flex gap-x-12">
-                        <a href="#" className="text-sm font-semibold text-white hover:text-indigo-400">Product</a>
-                        <a href="#" className="text-sm font-semibold text-white hover:text-indigo-400">Features</a>
-                        <a href="#" className="text-sm font-semibold text-white hover:text-indigo-400">Marketplace</a>
-                        <a href="#" className="text-sm font-semibold text-white hover:text-indigo-400">Company</a>
+                        <Link to="#" className="text-sm font-semibold text-white hover:text-indigo-400">Product</Link>
+                        <Link to="#" className="text-sm font-semibold text-white hover:text-indigo-400">Features</Link>
+                        <Link to="#" className="text-sm font-semibold text-white hover:text-indigo-400">Marketplace</Link>
+                        <Link to="#" className="text-sm font-semibold text-white hover:text-indigo-400">Company</Link>
                     </div> */}
 
                     {/* LOGIN */}
                     <div className="hidden lg:flex lg:flex-1 justify-end">
-                        <a
-                            href="/login"
+                        <Link
+                            to="/login"
                             className="text-sm font-semibold text-white hover:text-indigo-400 flex gap-2"
                         >
                             
                             Log in
                             <LoginOutlined />
-                        </a>
+                        </Link>
                     </div>
                 </nav>
 
@@ -72,11 +73,11 @@ function HeroSection() {
                         </div>
 
                         <div className="mt-8 space-y-6">
-                            {/* <a href="#" className="block text-white text-lg">Product</a>
-                            <a href="#" className="block text-white text-lg">Features</a>
-                            <a href="#" className="block text-white text-lg">Marketplace</a>
-                            <a href="#" className="block text-white text-lg">Company</a> */}
-                            <a href="/login" className="block text-white text-lg font-bold">Login</a>
+                            {/* <Link to="#" className="block text-white text-lg">Product</Link>
+                            <Link to="#" className="block text-white text-lg">Features</Link>
+                            <Link to="#" className="block text-white text-lg">Marketplace</Link>
+                            <Link to="#" className="block text-white text-lg">Company</Link> */}
+                            <Link to="/login" className="block text-white text-lg font-bold">Login</Link>
                         </div>
                     </div>
                 )}
@@ -111,12 +112,12 @@ function HeroSection() {
 
                     {/* CTA */}
                     <div className="mt-10 flex justify-center gap-x-6">
-                        <a
-                            href="/signup"
+                        <Link
+                            to="/signup"
                             className="rounded-md bg-indigo-500 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-400 transition"
                         >
                             Get Started
-                        </a>
+                        </Link>
 
 
                     </div>

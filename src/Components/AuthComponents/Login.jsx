@@ -2,6 +2,10 @@ import React, { useState } from "react";
 import logo from "./../../assets/logo.png";
 import { Link } from "react-router-dom";
 import Api from "../../api/api_instance";
+import { useDispatch } from "react-redux";
+import { addUser } from "../../Store/userSlice";
+import { useNavigate } from "react-router-dom";
+import Button from "../Common/Button";
 
 function Login() {
   const [state, setState] = useState({
@@ -9,13 +13,16 @@ function Login() {
     title: "Sign in to your account",
     isLoggin: true,
   });
-
+   const[isLoading,setIsLoading]=useState(false)
    const [email,setEmail]=useState("")
    const [password,setPassword]=useState("")
    const [logingIn,setLogingIn]=useState(true)
+   const dispatch = useDispatch()
+   const navigate = useNavigate()
 
   const handleForgetPassword = (e) => {
     e.preventDefault(); // 🔥 prevent form submit
+    
     setState((prev) => ({
       ...prev,
       passwordLabel: "New Password",
@@ -28,8 +35,10 @@ function Login() {
   const handleSubmit=async(e)=>{
     try {
       e.preventDefault()
+      setIsLoading(true)
       if(!email || !password){
         alert("all fields are required")
+        setIsLoading(false)
         return
       }
 
@@ -44,8 +53,15 @@ function Login() {
       }else{
         res = await Api.patch("/auth/forgotpassword",payLoad)
       }
+      if(res.status===200){
+        dispatch(addUser(res.data))
+        navigate("/home")
+      }
+      
     } catch (error) {
       console.error(error)
+    }finally{
+      setIsLoading(false)
     }
   }
 
@@ -61,7 +77,7 @@ function Login() {
       </div>
 
       <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form className="space-y-6">
+        <form className="space-y-6" onSubmit={handleSubmit}>
 
           {/* EMAIL */}
           <div>
@@ -132,13 +148,16 @@ function Login() {
 
           {/* BUTTON */}
           <div>
-            <button
+            <Button
+              variant="primary"
+             
               type="submit"
-              onClick={handleSubmit}
+              loading={isLoading}
+             
               className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
             >
               {state.isLoggin ? "Sign in" : "Update Password"}
-            </button>
+            </Button>
           </div>
         </form>
 

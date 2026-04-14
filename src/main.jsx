@@ -4,15 +4,17 @@ import './index.css'
 import "./App.css"
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
-import {Provider} from "react-redux"
+import { Provider } from "react-redux"
 import store from './Store/Store.js'
-
+import { ToastProvider } from './ContextApi/Toastprovider.jsx'
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
+  <>
     <BrowserRouter basename='/' >
-    <Provider store={store}>
-    <App />
-    </Provider>
+      <Provider store={store}>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </Provider>
     </BrowserRouter>
-  </StrictMode>,
+  </>,
 )

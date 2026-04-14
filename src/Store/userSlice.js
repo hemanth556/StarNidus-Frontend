@@ -1,24 +1,22 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState={
-    userId:1,
-    userName:"hemanth",
-    emailId:"hemanth@gmail.com",
-    isLoggedIn:false
-}
+
 
 const userSlice =createSlice({
     name:"user",
-    initialState,
+    initialState:null,
     reducers:{
         addUser:(state,action)=>{
-            state.userId=action.payload.userId;
-            state.emailId=action.payload.emailId;
-            state.isLoggedIn=action.payload.isLoggedIn;
-            state.userName=action.payload.userName;
-        }    }
+          return action.payload
+        },
+
+        removeUser:(state,action)=>{
+            return null;
+        }
+    
+       }
 })
 
-export const {addUser} = userSlice.actions
+export const {addUser,removeUser} = userSlice.actions
 
 export default userSlice.reducer

@@ -6,16 +6,19 @@ const Button = ({
   loading = false,
   onClick,
   className = "",
+  type = "button",
+  disabled = false,
+  ...props
 }) => {
   const base =
     "btn btn-outline bg-transparent rounded-xl transition-all duration-200 active:scale-95";
 
   const variants = {
     default:
-      "border-white/20 text-white/70 hover:border-white/40 hover:text-white",
+      "border-white/20 text-white/70 bg-indigo-500 hover:border-white/40 hover:text-white",
 
     primary:
-      "border-info/40 text-info hover:border-info hover:text-info",
+      "border-info/40 text-info hover:border-info hover:text-whitef",
 
     accent:
       "border-accent/40 text-accent hover:border-accent hover:text-accent",
@@ -30,18 +33,21 @@ const Button = ({
       "border-error/40 text-error hover:border-error hover:text-error",
   };
 
+  const isDisabled = loading || disabled;
+
   return (
     <button
+      type={type}
       onClick={onClick}
-      disabled={loading}
-      className={`${base} ${variants[variant]} ${
-        loading ? "opacity-60 cursor-not-allowed" : "hover:-translate-y-[1px]"
-      } ${className}`}
+      disabled={isDisabled}
+     className={`${base} ${variants[variant]} ${className}`}
     >
-      {loading && (
-        <span className="loading loading-spinner loading-sm"></span>
-      )}
-      {children}
+      <span className="flex items-center justify-center gap-2">
+        {loading && (
+          <span className="loading loading-spinner loading-sm"></span>
+        )}
+        {children}
+      </span>
     </button>
   );
 };
