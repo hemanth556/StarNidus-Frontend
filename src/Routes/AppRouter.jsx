@@ -33,7 +33,7 @@ function AppRouter() {
                     isLoggedIn ? <MainPage /> : <Navigate to="/welcome" />
                 }
             >
-                <Route path='home' element={<Testing/>}/>
+                <Route path='home' element={<RippleLoader type='button'/>}/>
                 <Route path='profile' element={<Profile/>}/>
 
             </Route>

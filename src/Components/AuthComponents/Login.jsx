@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { addUser } from "../../Store/userSlice";
 import { useNavigate } from "react-router-dom";
 import Button from "../Common/Button";
+import { useLoader } from "../../ContextApi/LoaderProvider";
 
 function Login() {
   const [state, setState] = useState({
@@ -13,12 +14,13 @@ function Login() {
     title: "Sign in to your account",
     isLoggin: true,
   });
-   const[isLoading,setIsLoading]=useState(false)
+   const[isLoading,setIsLoading]=useState(false)//for signin button loader
    const [email,setEmail]=useState("")
    const [password,setPassword]=useState("")
    const [logingIn,setLogingIn]=useState(true)
    const dispatch = useDispatch()
    const navigate = useNavigate()
+   const {setLoad,removeLoad}=useLoader()//global page loader
 
   const handleForgetPassword = (e) => {
     e.preventDefault(); // 🔥 prevent form submit
@@ -36,9 +38,11 @@ function Login() {
     try {
       e.preventDefault()
       setIsLoading(true)
+      setLoad()
       if(!email || !password){
         alert("all fields are required")
         setIsLoading(false)
+        removeLoad()
         return
       }
 
@@ -62,6 +66,7 @@ function Login() {
       console.error(error)
     }finally{
       setIsLoading(false)
+      removeLoad()
     }
   }
 
