@@ -1,21 +1,28 @@
 import React from 'react'
 import { useToast } from '../ContextApi/Toastprovider'
+import FeedCards from '../Components/Common/Usercard/FeedCards';
+import MyProfile from '../Components/Profile/MyProfile';
 
 function Testing() {
-    const { addToast } = useToast();
+  const users = [
+  {
+    id: 1,
+    name: "Hemanth",
+    age: 21,
+    bio: "Full Stack Developer 🚀",
+    photo: "https://lh3.googleusercontent.com/aida-public/AB6AXuD_example"
+  },
+];
 
-    const handleClick = (e)=>{
-    //   addToast({ type: "success", message: "Success ✅" });
-// addToast({ type: "error", message: "Error " });
-// addToast({ type: "info", message: "Info ℹ️" });
-addToast({ type: "loading", message: "Loading..." ,duration:3000 });
-    }
+  const handleSwipe = (direction, user) => {
+    console.log(direction, user);
+
+    // 🔥 API CALL HERE
+    // api.post("/swipe", { userId: user.id, action: direction });
+  };
   return (
-    <div className='w-full'>
-        <button
-         className='btn btn-accent flex justify-center item center my-10 '
-        onClick={handleClick}
-        >Click me</button>
+   <div className=" min-h-[calc(100vh-64px)] flex flex-col items-center justify-center   overflow-hidden ">
+      <MyProfile  />
     </div>
   )
 }

@@ -9,6 +9,9 @@ import RippleLoader from '../Components/Common/Loader/Loader'
 import Profile from '../Pages/profile'
 import { useSelector } from 'react-redux'
 import Testing from '../Pages/testing'
+import MyProfile from '../Components/Profile/MyProfile'
+import MyRequests from '../Components/Connections/MyRequests'
+import MyConnections from '../Components/Connections/MyConnections'
 
 function AppRouter() {
     const user = useSelector((state)=>state.user)
@@ -33,7 +36,7 @@ function AppRouter() {
                     isLoggedIn ? <MainPage /> : <Navigate to="/welcome" />
                 }
             >
-                <Route path='home' element={<RippleLoader type='button'/>}/>
+                <Route path='home' element={<MyConnections/>}/>
                 <Route path='profile' element={<Profile/>}/>
 
             </Route>

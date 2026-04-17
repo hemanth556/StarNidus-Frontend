@@ -7,7 +7,7 @@ const ErrorState = ({
   onRetry=()=>{alert("Default")},
 }) => {
   return (
-<div className="flex items-center justify-center h-[calc(100vh-64px)] bg-base-100 text-white">
+<div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-base-100 text-white">
       
       <div className="flex flex-col items-center gap-6 text-center">
         

@@ -6,7 +6,7 @@ import ConfirmModal from '../Components/Common/ConfirmationModal'
 
 function Profile() {
   return (
-    <div className='flex items-center justify-center h-[calc(100vh-64px)]'>
+    <div className='flex items-center justify-center min-h-[calc(100vh-64px)]'>
        <ConfirmModal
   isOpen={open}
   title="Remove connection?"

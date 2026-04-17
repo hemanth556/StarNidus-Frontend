@@ -1,3 +1,4 @@
+
 import React from "react";
 
 const Button = ({
@@ -18,7 +19,7 @@ const Button = ({
       "border-white/20 text-white/70 bg-indigo-500 hover:border-white/40 hover:text-white",
 
     primary:
-      "border-info/40 text-info hover:border-info hover:text-whitef",
+      "border-info/40 text-info hover:border-info hover:text-white",
 
     accent:
       "border-accent/40 text-accent hover:border-accent hover:text-accent",
@@ -40,13 +41,20 @@ const Button = ({
       type={type}
       onClick={onClick}
       disabled={isDisabled}
-     className={`${base} ${variants[variant]} ${className}`}
+      className={`${base} ${variants[variant]} ${className}`}
+      {...props}
     >
       <span className="flex items-center justify-center gap-2">
-        {loading && (
-          <span className="loading loading-spinner loading-sm"></span>
+        
+        {loading ? (
+          <>
+            <span className="loading loading-spinner loading-sm"></span>
+            <span>Loading...</span>
+          </>
+        ) : (
+          children
         )}
-        {children}
+
       </span>
     </button>
   );
