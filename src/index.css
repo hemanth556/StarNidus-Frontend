@@ -5,5 +5,22 @@
 
 body {
   margin: 0;
-  overflow: hidden;
+  
+}
+/* ONLY fix text visibility inside RangePicker */
+
+.ant-picker-range .ant-picker-input > input::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+.ant-picker-range .ant-picker-input > input {
+  color: white;
+}
+
+.ant-picker-range .ant-picker-range-separator {
+  color: rgba(255,255,255,0.6);
+}
+
+.ant-picker-range .ant-picker-clear {
+  color: rgba(255,255,255,0.6);
 }

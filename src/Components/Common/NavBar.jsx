@@ -1,7 +1,30 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-
+import { uselogoutMutation } from '../../Utils/AuthMutations/UseSignupMutation'
+import { useToast } from '../../ContextApi/Toastprovider'
+import { useDispatch } from 'react-redux'
+import { removeUser } from '../../Store/userSlice'
 function NavBar() {
+  const logout = uselogoutMutation()
+  const dispatch = useDispatch()
+  const {addToast}= useToast()
+
+  const handleLogout =async()=>{
+    try {
+      await logout.mutateAsync();
+      addToast({
+        type:"success",
+        message:"Logged out successfuly"
+      })
+      dispatch(removeUser())
+    } catch (error) {
+      addToast({
+        type:"error",
+        message:error.message
+      })
+    }
+  }
+
   return (
      <div className="navbar bg-base-300 shadow-sm">
         <div className="flex-1">
@@ -25,8 +48,8 @@ function NavBar() {
                   <span className="badge">New</span>
                 </Link>
               </li>
-              <li><a>Settings</a></li>
-              <li><a>Logout</a></li>
+              <li><Link>Settings</Link></li>
+              <li><Link onClick={handleLogout}>Logout</Link></li>
             </ul>
           </div>
         </div>

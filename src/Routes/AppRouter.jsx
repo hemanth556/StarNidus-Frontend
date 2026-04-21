@@ -12,7 +12,7 @@ import Testing from '../Pages/testing'
 import MyProfile from '../Components/Profile/MyProfile'
 import MyRequests from '../Components/Connections/MyRequests'
 import MyConnections from '../Components/Connections/MyConnections'
-
+import EditProfile from '../Components/Profile/EditProfile'
 function AppRouter() {
     const user = useSelector((state)=>state.user)
     const isLoggedIn=user!=null
@@ -36,8 +36,8 @@ function AppRouter() {
                     isLoggedIn ? <MainPage /> : <Navigate to="/welcome" />
                 }
             >
-                <Route path='home' element={<MyConnections/>}/>
-                <Route path='profile' element={<Profile/>}/>
+                <Route path='home' element={<EditProfile/>}/>
+                <Route path='profile' element={<MyProfile/>}/>
 
             </Route>
 
