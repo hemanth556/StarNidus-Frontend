@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
+  BankOutlined,
+  FileTextOutlined,
   HomeOutlined,
   TeamOutlined,
   UserAddOutlined,
@@ -143,6 +145,26 @@ function NavBar() {
                   >
                     <SettingOutlined />
                     Settings
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    to="/employer/jobs"
+                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
+                  >
+                    <BankOutlined />
+                    Manage jobs
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    to="/applications"
+                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
+                  >
+                    <FileTextOutlined />
+                    My Applications
                   </Link>
                 </li>
 
