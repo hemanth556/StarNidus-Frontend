@@ -1,204 +1,26 @@
-// import { motion, useAnimation } from "framer-motion";
-// import { useEffect, useState } from "react";
-
-// const SWIPE_THRESHOLD = 120;
-
-// export default function UserCards({ user, onSwipe }) {
-//   const controls = useAnimation();
-//   const [exitX, setExitX] = useState(0);
-
-//   const handleSwipe = async (direction) => {
-//     const x =
-//       direction === "right" ? window.innerWidth : -window.innerWidth;
-
-//     setExitX(x);
-
-//     await controls.start({
-//       x,
-//       opacity: 0,
-//       rotate: direction === "right" ? 20 : -20,
-//       transition: { duration: 0.35 },
-//     });
-
-//     onSwipe(direction, user);
-//   };
-
-//   const handleDragEnd = (event, info) => {
-//     if (info.offset.x > SWIPE_THRESHOLD) {
-//       handleSwipe("right");
-//     } else if (info.offset.x < -SWIPE_THRESHOLD) {
-//       handleSwipe("left");
-//     } else {
-//       controls.start({ x: 0, rotate: 0 });
-//     }
-//   };
-
-//   // ✅ Keyboard Support
-//   useEffect(() => {
-//     const handleKey = (e) => {
-//       if (e.key === "ArrowRight") handleSwipe("right");
-//       if (e.key === "ArrowLeft") handleSwipe("left");
-//     };
-
-//     window.addEventListener("keydown", handleKey);
-//     return () => window.removeEventListener("keydown", handleKey);
-//   }, []);
-
-//   return (
-//     <div className="h-screen w-full flex items-center justify-center overflow-hidden relative bg-black">
-      
-//       {/* 🔥 Blurred Background */}
-//       <div className="absolute inset-0 -z-10">
-//         <img
-//           src={user.photo}
-//           alt=""
-//           className="w-full h-full object-cover blur-3xl scale-110 opacity-30"
-//           onError={(e) => {
-//             e.target.src =
-//               "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=1200&h=800&fit=crop";
-//           }}
-//         />
-//       </div>
-
-//       {/* 🔥 Dark Gradient Overlay */}
-//       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-black/80 via-black/60 to-black/90" />
-
-//       {/* 💳 CARD */}
-//       <motion.div
-//         drag="x"
-//         dragConstraints={{ left: 0, right: 0 }}
-//         onDragEnd={handleDragEnd}
-//         animate={controls}
-//         whileTap={{ scale: 1.05 }}
-//         style={{ rotate: exitX / 20 }}
-//         className="relative w-[320px] md:w-[380px] h-[480px]
-//         rounded-3xl overflow-hidden
-//         bg-white/10 backdrop-blur-lg
-//         shadow-[0_20px_60px_rgba(0,0,0,0.6)]
-//         border border-white/10
-//         cursor-grab active:cursor-grabbing"
-//       >
-//         {/* IMAGE */}
-//         <motion.img
-//           src={user.photo}
-//           alt={user.name}
-//           className="w-full h-full object-cover"
-//           whileHover={{ scale: 1.08 }}
-//           transition={{ duration: 0.4 }}
-//           onError={(e) => {
-//             e.target.src =
-//               "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=600&fit=crop";
-//           }}
-//         />
-
-//         {/* OVERLAY TEXT */}
-//         <div className="absolute bottom-0 w-full p-5 
-//         bg-gradient-to-t from-black/90 via-black/40 to-transparent">
-          
-//           <h2 className="text-white text-2xl font-bold tracking-wide">
-//             {user.name}, {user.age}
-//           </h2>
-
-//           <p className="text-gray-300 text-sm mt-1 opacity-80">
-//             {user.bio}
-//           </p>
-//         </div>
-
-//         {/* SWIPE INDICATORS */}
-//         <motion.div
-//           className="absolute top-6 left-6 text-red-500 text-3xl font-extrabold drop-shadow-lg"
-//           animate={{ opacity: exitX < 0 ? 1 : 0 }}
-//         >
-//           NOPE
-//         </motion.div>
-
-//         <motion.div
-//           className="absolute top-6 right-6 text-green-400 text-3xl font-extrabold drop-shadow-lg"
-//           animate={{ opacity: exitX > 0 ? 1 : 0 }}
-//         >
-//           LIKE
-//         </motion.div>
-//       </motion.div>
-
-//       {/* ACTION BUTTONS */}
-//       <div className="flex gap-8 absolute bottom-8 left-1/2 -translate-x-1/2">
-        
-//         <button
-//           onClick={() => handleSwipe("left")}
-//           className="w-14 h-14 flex items-center justify-center 
-//           rounded-full bg-white/10 backdrop-blur-md
-//           text-red-500 text-xl
-//           hover:scale-110 hover:bg-red-500/20 transition"
-//         >
-//           ❌
-//         </button>
-
-//         <button
-//           onClick={() => handleSwipe("right")}
-//           className="w-14 h-14 flex items-center justify-center 
-//           rounded-full bg-white/10 backdrop-blur-md
-//           text-green-400 text-xl
-//           hover:scale-110 hover:bg-green-500/20 transition"
-//         >
-//           ❤️
-//         </button>
-
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
-
-
-import React, { useState } from "react";
-import logo from "./../../assets/logo.png";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import star from "./../../assets/star.png"
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import Button from "../Common/Button";
 import { useToast } from "../../ContextApi/Toastprovider";
-import useAuthMutation from "../../Utils/AuthMutations/useAuthMutation";
+import { signIn } from "../../api/auth";
+import { addUser } from "../../Store/userSlice";
 
 function Login() {
-  const [state, setState] = useState({
-    passwordLabel: "Password",
-    title: "Sign in to your account",
-    isLoggin: true,
-  });
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [logingIn, setLogingIn] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
 
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const { addToast } = useToast();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  // ✅ Custom hook
-  const loginUser = useAuthMutation(logingIn);
-
-  // 🔁 Forgot password
-  const handleForgetPassword = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setState({
-      passwordLabel: "New Password",
-      title: "Update your password",
-      isLoggin: false,
-    });
-    setLogingIn(false);
-  };
-
-  // 🔁 Back
-  const handleBackToLogin = () => {
-    setState({
-      passwordLabel: "Password",
-      title: "Sign in to your account",
-      isLoggin: true,
-    });
-    setLogingIn(true);
-  };
-
-  // 🚀 Submit
-  const handleSubmit = (e) => {
-    e.preventDefault();
+    if (isSigningIn) return;
 
     if (!email || !password) {
       addToast({
@@ -208,105 +30,114 @@ function Login() {
       return;
     }
 
-    loginUser.mutate({
-      logingIn,
-      payload: {
-        emailId: email,
-        password: password,
-      },
-    });
+    setIsSigningIn(true);
+    try {
+      const response = await signIn({ emailId: email, password });
+      dispatch(addUser(response.data));
+      addToast({ type: "success", message: "Sign in successful" });
+      navigate("/home");
+    } catch (error) {
+      addToast({
+        type: "error",
+        message: error?.response?.data?.message || error?.message || "Something went wrong",
+      });
+    } finally {
+      setIsSigningIn(false);
+    }
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8 bg-gray-900">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <img src={logo} alt="DevTinder" className="mx-auto h-20 w-auto" />
+    <div className="relative h-screen overflow-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-black px-4 sm:px-6">
+      {/* Background glow */}
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-[320px] w-[320px] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-[220px] w-[220px] rounded-full bg-purple-500/10 blur-3xl" />
 
-        <h2 className="mt-10 text-center text-2xl font-bold tracking-tight text-white">
-          {state.title}
-        </h2>
-      </div>
+      {/* Center wrapper */}
+      <div className="flex h-full items-center justify-center">
+        <div className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] sm:p-8">
+          {/* Logo */}
+          <img src={star} alt="DevTinder" className="mx-auto h-18 w-auto sm:h-25" />
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          
-          {/* EMAIL */}
-          <div>
-            <label className="block text-sm font-medium text-gray-100">
-              Email address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-2 block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
-            />
-          </div>
+          {/* Title */}
+          <h2 className="mt-5 text-center text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Welcome back
+          </h2>
 
-          {/* PASSWORD */}
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-gray-100">
-                {state.passwordLabel}
-              </label>
+          <p className="mt-2 text-center text-sm text-gray-400">
+            Sign in to continue building connections
+          </p>
 
-              {state.isLoggin ? (
-                <button
-                  type="button"
-                  onClick={handleForgetPassword}
-                  className="text-sm font-semibold text-indigo-400 hover:text-indigo-300"
-                >
-                  Forgot password?
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleBackToLogin}
-                  className="text-sm font-semibold text-indigo-400 hover:text-indigo-300"
-                >
-                  Back to login
-                </button>
-              )}
+          {/* Form */}
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+            {/* Email */}
+            <div className="min-w-0">
+              <label className="text-sm text-gray-300">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-2 w-full min-w-0 rounded-xl bg-white/5 px-4 py-3 text-white outline outline-1 outline-white/10 transition placeholder:text-gray-500 focus:outline-indigo-500"
+                placeholder="you@example.com"
+              />
             </div>
 
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-2 block w-full rounded-md bg-white/5 px-3 py-2 text-white outline outline-1 outline-white/10 focus:outline-indigo-500"
-            />
-          </div>
+            {/* Password */}
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-sm text-gray-300">Password</label>
 
-          {/* BUTTON */}
-          <div>
+                <Link
+                  to="/forgot-password"
+                  className="shrink-0 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                >
+                  Forgot?
+                </Link>
+              </div>
+
+              <div className="relative mt-2">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full min-w-0 rounded-xl bg-white/5 px-4 py-3 pr-12 text-white outline outline-1 outline-white/10 transition placeholder:text-gray-500 focus:outline-indigo-500"
+                  placeholder="••••••••"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-white"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                </button>
+              </div>
+            </div>
+
+            {/* Button */}
             <Button
               type="submit"
-              loading={loginUser.isPending}
-              className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+              loading={isSigningIn}
+              className="w-full justify-center"
             >
-              {state.isLoggin ? "Sign in" : "Update Password"}
+              Sign in
             </Button>
-          </div>
-        </form>
+          </form>
 
-        {/* SIGNUP */}
-        {state.isLoggin && (
-          <p className="mt-10 text-center text-sm text-gray-400">
-            Not a member?{" "}
+          {/* Signup */}
+          <p className="mt-7 text-center text-sm text-gray-400">
+            New here?{" "}
             <Link
               to="/signup"
               className="font-semibold text-indigo-400 hover:text-indigo-300"
             >
-              Sign up
+              Create account
             </Link>
           </p>
-        )}
+        </div>
       </div>
     </div>
   );
 }
 
 export default Login;
-

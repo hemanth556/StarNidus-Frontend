@@ -1,0 +1,22 @@
+import Api from "./api_instance";
+
+export async function saveCelebrationDismissal(id) {
+  await Api.patch("/profile/celebration/dismiss", { id });
+}
+
+export async function updateProfile(formData) {
+  const response = await Api.patch("/profile/edit", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data;
+}
+
+export async function updatePassword(passwords) {
+  const response = await Api.patch("/profile/updatePassword", passwords);
+  return response.data;
+}
+
+export async function deleteAccount(credentials) {
+  const response = await Api.delete("/profile/delete", { data: credentials });
+  return response.data;
+}

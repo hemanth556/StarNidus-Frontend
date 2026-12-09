@@ -1,0 +1,88 @@
+.celebration-particle {
+  position: absolute;
+  top: -4rem;
+  left: var(--particle-left);
+  opacity: 0;
+  animation: celebration-fall var(--particle-duration) linear
+    var(--particle-delay) both;
+}
+
+.celebration-particle--balloon {
+  width: 24px;
+  height: 31px;
+  border-radius: 50% 50% 46% 46%;
+  background: var(--particle-color);
+  box-shadow: inset 4px 3px 0 rgb(255 255 255 / 20%);
+}
+
+.celebration-particle--balloon::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 15px;
+  border-left: 1px solid var(--particle-color);
+  transform: rotate(-12deg);
+  transform-origin: top;
+  content: "";
+}
+
+.celebration-particle--confetti {
+  width: 5px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--particle-color);
+}
+
+.celebration-particle--popper {
+  width: 22px;
+  height: 27px;
+}
+
+.celebration-particle--popper::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    145deg,
+    var(--particle-color) 0 5px,
+    #e0e7ff 5px 7px
+  );
+  clip-path: polygon(12% 4%, 94% 24%, 17% 100%);
+  content: "";
+}
+
+.celebration-particle--popper::after {
+  position: absolute;
+  top: -6px;
+  left: 10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e0e7ff;
+  box-shadow: -6px -3px var(--particle-color), 7px -4px #e0e7ff,
+    13px 3px var(--particle-color);
+  content: "";
+}
+
+@keyframes celebration-fall {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-20deg);
+  }
+
+  12%, 82% {
+    opacity: 0.85;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(var(--particle-drift), calc(100dvh + 6rem), 0)
+      rotate(155deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-particle {
+    display: none;
+    animation: none;
+  }
+}

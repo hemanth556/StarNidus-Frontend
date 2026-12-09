@@ -1,7 +1,6 @@
 // hooks/useLoginMutation.js
-import { useMutation } from "@tanstack/react-query";
+import useAxiosMutation from "../../api/useAxiosMutation";
 import { useToast } from "../../ContextApi/Toastprovider";
-import { useLoader } from "../../ContextApi/LoaderProvider";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { addUser } from "../../Store/userSlice";
@@ -11,11 +10,10 @@ import {loginMutation} from "./AuthMutations"
 
 const useAuthMutation = (logingIn) => {
   const { addToast } = useToast();
-  const { setLoad, removeLoad } = useLoader();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  return useMutation({
+  return useAxiosMutation({
     mutationFn: loginMutation,
 
    
@@ -34,12 +32,14 @@ const useAuthMutation = (logingIn) => {
     },
 
     onError: (err) => {
+       console.log(err)
       addToast({
         type: "error",
-        message: logingIn
-          ? "Failed to login try again later"
-          : "Failed to update password",
+        message:err?.response?.data?.message ||
+      err?.message ||
+      "Something went wrong",
       });
+     
     },
   });
 };

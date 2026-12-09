@@ -1,60 +1,211 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { uselogoutMutation } from '../../Utils/AuthMutations/UseSignupMutation'
-import { useToast } from '../../ContextApi/Toastprovider'
-import { useDispatch } from 'react-redux'
-import { removeUser } from '../../Store/userSlice'
-function NavBar() {
-  const logout = uselogoutMutation()
-  const dispatch = useDispatch()
-  const {addToast}= useToast()
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  HomeOutlined,
+  TeamOutlined,
+  UserAddOutlined,
+  SettingOutlined,
+  LogoutOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import star from "./../../assets/star.png"
+import { signOut } from "../../api/auth";
+import { useToast } from "../../ContextApi/Toastprovider";
+import { removeUser } from "../../Store/userSlice";
 
-  const handleLogout =async()=>{
+const DEFAULT_PROFILE =
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400";
+
+function NavBar() {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { addToast } = useToast();
+
+  const user = useSelector((state) => state.user);
+  const photoUrl = user?.photoUrl || DEFAULT_PROFILE;
+
+  const handleLogout = async () => {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
     try {
-      await logout.mutateAsync();
+      await signOut();
+      dispatch(removeUser());
+      navigate("/welcome");
+
       addToast({
-        type:"success",
-        message:"Logged out successfuly"
-      })
-      dispatch(removeUser())
-    } catch (error) {
+        type: "success",
+        message: "Logged out successfully",
+      });
+    } catch (err) {
       addToast({
-        type:"error",
-        message:error.message
-      })
+        type: "error",
+        message:
+          err?.response?.data?.message ||
+          err?.message ||
+          "Logout failed",
+      });
+    } finally {
+      setIsSigningOut(false);
     }
-  }
+  };
+
+  const navItems = [
+    { to: "/home", label: "Home", icon: <HomeOutlined /> },
+    { to: "/connections", label: "Connections", icon: <TeamOutlined /> },
+    { to: "/requests", label: "Requests", icon: <UserAddOutlined /> },
+  ];
 
   return (
-     <div className="navbar bg-base-300 shadow-sm">
-        <div className="flex-1">
-          <Link to='/home' className="btn btn-ghost text-xl">🧑‍💻DevTinder</Link>
-        </div>
-        <div className="flex gap-2 mx-5">
-          <div className="dropdown dropdown-end ">
-            <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar">
-              <div className="w-10 rounded-full  ">
+    <>
+      <div className="sticky top-0 z-50 border-b border-white/10 bg-gray-950">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+          {/* LEFT */}
+         <div className="flex items-center gap-3">
+           <Link to={"/home"} >
                 <img
-                  alt="Tailwind CSS Navbar component"
-                  src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
-              </div>
+                  src={star}
+                  alt="logo"
+                  className="h-14 w-14 rounded-full object-cover"
+                />
+              </Link>
+              
+          {/* <Link to="/home" className="text-lg font-bold hidden md:block">
+            <span className="text-white">Star</span>
+            <span className="ml-1 text-indigo-400">Nidus</span>
+          </Link> */}
+         </div>
+
+          {/* CENTER */}
+          <div className="hidden items-center gap-6 md:flex">
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`flex items-center gap-1 text-sm transition ${location.pathname === item.to
+                    ? "text-indigo-400"
+                    : "text-gray-400 hover:text-white"
+                  }`}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          {/* RIGHT */}
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-gray-300 sm:block">
+              {user?.firstName || "User"}
+            </span>
+
+            <div className="dropdown dropdown-end">
+              <button tabIndex={0}>
+                <img
+                  src={photoUrl}
+                  alt="profile"
+                  className="h-10 w-10 rounded-full object-cover"
+                />
+              </button>
+
+              <ul className="menu dropdown-content z-[9999] mt-4 w-64 rounded-2xl border border-white/10 bg-gray-950/95 p-2 text-white shadow-2xl backdrop-blur-xl">
+                <li className="mb-1 px-2 py-2">
+                  <div className="rounded-xl bg-white/5 px-3 py-3">
+                    {/* <p className="truncate text-sm font-semibold text-white">
+                      {fullName}
+                    </p>
+                    <p className="truncate text-xs text-gray-400">
+                      {user?.role || "Developer"}
+                    </p> */}
+                    <p className="mt-1 truncate text-sm font-semibold text-white">
+                      {user?.emailId || "Manage your account"}
+                    </p>
+                  </div>
+                </li>
+
+                <li>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
+                  >
+                    <UserOutlined />
+                    Profile
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    to="/settings"
+                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
+                  >
+                    <SettingOutlined />
+                    Settings
+                  </Link>
+                </li>
+
+                <li className="mt-1 border-t border-white/10 pt-1">
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-3 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                    disabled={isSigningOut}
+                  >
+                    <LogoutOutlined />
+                    {isSigningOut ? "Logging out..." : "Logout"}
+                  </button>
+                </li>
+              </ul>
             </div>
-            <ul 
-              tabIndex="-1"
-              className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow mt-4">
-              <li>
-                <Link to={"/profile"} className="justify-between">
-                  Profile
-                  <span className="badge">New</span>
-                </Link>
-              </li>
-              <li><Link>Settings</Link></li>
-              <li><Link onClick={handleLogout}>Logout</Link></li>
-            </ul>
           </div>
         </div>
       </div>
-  )
+
+      {/* MOBILE SPEED DIAL */}
+      <div className="fixed bottom-6 right-6 md:hidden z-50">
+        <div className="fab fab-flower">
+
+          {/* MAIN BUTTON */}
+          <div
+            tabIndex={0}
+            role="button"
+            className="btn btn-circle btn-lg bg-indigo-500 text-white border-none shadow-lg"
+          >
+            ☰
+          </div>
+
+          {/* ACTION BUTTONS */}
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`btn btn-circle btn-lg 
+                 ${location.pathname === item.to
+                  ? "bg-indigo-500 text-white"
+                  : "bg-white/10 text-white backdrop-blur-md"} 
+                      border border-white/10 shadow-md`}
+            >
+              {item.icon}
+            </Link>
+          ))}
+
+          {/* PROFILE BUTTON */}
+          <Link
+            to="/profile"
+            className="btn btn-circle btn-lg bg-white/10 border border-white/10 shadow-md"
+          >
+            <img
+              src={photoUrl}
+              className="w-8 h-8 rounded-full object-cover"
+              alt=""
+            />
+          </Link>
+
+        </div>
+      </div>
+    </>
+  );
 }
 
-export default NavBar
+export default NavBar;

@@ -1,16 +1,16 @@
-import { useMutation } from "@tanstack/react-query"
+import useAxiosMutation from "../../api/useAxiosMutation"
 import {signUpmutation} from "./AuthMutations"
 import { logoutMutation } from "./AuthMutations";
 
 
 export const useSignupMutation = () => {
-  return useMutation({
+  return useAxiosMutation({
     mutationFn: signUpmutation,
   });
 };
 
 export const uselogoutMutation = () => {
-  return useMutation({
+  return useAxiosMutation({
     mutationFn: logoutMutation,
   });
 };

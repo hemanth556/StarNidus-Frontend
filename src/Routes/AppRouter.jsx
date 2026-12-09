@@ -6,13 +6,15 @@ import SignUp from '../Components/AuthComponents/SignUp'
 import PageNotFound from '../Components/Common/PageNotFound'
 import HeroSection from '../Components/Common/HeroSection'
 import RippleLoader from '../Components/Common/Loader/Loader'
-import Profile from '../Pages/profile'
 import { useSelector } from 'react-redux'
-import Testing from '../Pages/testing'
+import Home from '../Pages/Home'
+import Testing from '../Pages/Testing'
 import MyProfile from '../Components/Profile/MyProfile'
 import MyRequests from '../Components/Connections/MyRequests'
 import MyConnections from '../Components/Connections/MyConnections'
 import EditProfile from '../Components/Profile/EditProfile'
+import Settings from '../Pages/Settings'
+import UserCards from '../Components/Common/Usercard/FeedCards'
 function AppRouter() {
     const user = useSelector((state)=>state.user)
     const isLoggedIn=user!=null
@@ -36,8 +38,14 @@ function AppRouter() {
                     isLoggedIn ? <MainPage /> : <Navigate to="/welcome" />
                 }
             >
-                <Route path='home' element={<EditProfile/>}/>
+                <Route path='home' element={<Home/>}/>
                 <Route path='profile' element={<MyProfile/>}/>
+                <Route path='edit-profile' element={<EditProfile/>}/>
+                <Route path='settings' element={<Settings/>}/>
+                <Route path='connections' element={<MyConnections/>}/>
+                <Route path='requests' element={<MyRequests/>}/>
+                <Route path='testing' element={<Testing/>}/>
+                
 
             </Route>
 

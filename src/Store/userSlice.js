@@ -10,6 +10,12 @@ const userSlice =createSlice({
           return action.payload
         },
 
+        dismissCelebration: (state, action) => {
+          if (state?.celebration?.id === action.payload) {
+            state.celebration = null
+          }
+        },
+
         removeUser:(state,action)=>{
             return null;
         }
@@ -17,6 +23,6 @@ const userSlice =createSlice({
        }
 })
 
-export const {addUser,removeUser} = userSlice.actions
+export const {addUser,dismissCelebration,removeUser} = userSlice.actions
 
 export default userSlice.reducer

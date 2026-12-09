@@ -1,380 +1,646 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-    GithubOutlined,
-    LinkedinOutlined,
-    GlobalOutlined,
-    CameraOutlined,
-    PlusOutlined,
-    DeleteOutlined,
+  GithubOutlined,
+  LinkedinOutlined,
+  GlobalOutlined,
+  CameraOutlined,
+  PlusOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Select } from "antd";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+
 import Button from "../Common/Button";
-import { useSelector } from "react-redux";
+import InputField from "../Common/Inputs/InputField";
+import SelectField from "../Common/Inputs/SelectField";
+import DatePicker from "../Common/Inputs/DatePicker";
+import IconInput from "../Common/Inputs/IconInput";
+
+import { updateProfile } from "../../api/profile";
+import { addUser } from "../../Store/userSlice";
+import { useToast } from "../../ContextApi/Toastprovider";
+import { getCroppedImageFile } from "../../Utils/imageCrop";
+import ImageCropModal from "../Common/ImageCropModal/ImageCropmodal";
+
+const DEFAULT_PROFILE_IMAGE =
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&fit=crop&auto=format";
+
+const GENDER_OPTIONS = [
+  { label: "Male", value: "male" },
+  { label: "Female", value: "female" },
+  { label: "Others", value: "others" },
+];
+
+const createInitialProfileState = (userData) => ({
+  firstName: userData?.firstName || "",
+  lastName: userData?.lastName || "",
+  role: userData?.role || "",
+  location: userData?.location || "",
+  dob: userData?.dob ? formatDateForInput(userData.dob) : "",
+  gender: userData?.gender || "",
+  photoUrl: userData?.photoUrl || DEFAULT_PROFILE_IMAGE,
+  github: userData?.github || "",
+  linkedin: userData?.linkedin || "",
+  portfolio: userData?.portfolio || "",
+  skills: Array.isArray(userData?.skills) ? userData.skills : [],
+  about: userData?.about || "",
+  experience: Array.isArray(userData?.experience)
+    ? userData.experience.map((item) => ({
+        company: item?.company || "",
+        role: item?.role || "",
+        startDate: item?.startDate ? formatDateForInput(item.startDate) : "",
+        endDate: item?.endDate ? formatDateForInput(item.endDate) : "",
+        isCurrent: Boolean(item?.isCurrent),
+        description: item?.description || "",
+      }))
+    : [],
+});
 
 export default function EditProfile() {
-    const navigate = useNavigate();
-      const userData = useSelector((state)=>state.user)
-   
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { addToast } = useToast();
 
-    const [data, setData] = useState({
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        role: userData.role,
-        location: userData.location,
+  const userData = useSelector((state) => state.user);
+  const [isSaving, setIsSaving] = useState(false);
 
-        photoUrl:
-           userData.photoUrl|| "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800",
+  const [profileData, setProfileData] = useState(() =>
+    createInitialProfileState(userData)
+  );
 
-        github: userData.github,
-        linkedin: userData.linkedin,
-        portfolio:userData.portfolio,
+  const [newSkill, setNewSkill] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(
+    userData?.photoUrl || DEFAULT_PROFILE_IMAGE
+  );
 
-        skills: userData.skills,
-        about: userData.about,
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [rawImageForCrop, setRawImageForCrop] = useState("");
 
-        experience: userData.experience
-    });
+  useEffect(() => {
+    setProfileData(createInitialProfileState(userData));
+    setPhotoPreview(userData?.photoUrl || DEFAULT_PROFILE_IMAGE);
+  }, [userData]);
 
-    const [newSkill, setNewSkill] = useState("");
-    const [photoPreview, setPhotoPreview] = useState(data.photoUrl);
+  const handleFieldChange = useCallback((key, value) => {
+    setProfileData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  }, []);
 
-    const handleChange = (key, value) => {
-        setData((prev) => ({ ...prev, [key]: value }));
-    };
+  const handlePhotoChange = useCallback((event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    const addSkill = () => {
-        const trimmed = newSkill.trim();
-        if (!trimmed || data.skills.includes(trimmed)) return;
+    const objectUrl = URL.createObjectURL(file);
+    setRawImageForCrop(objectUrl);
+    setCropModalOpen(true);
 
-        setData((prev) => ({
-            ...prev,
-            skills: [...prev.skills, trimmed],
-        }));
-        setNewSkill("");
-    };
+    event.target.value = "";
+  }, []);
 
-    const removeSkill = (skill) => {
-        setData((prev) => ({
-            ...prev,
-            skills: prev.skills.filter((s) => s !== skill),
-        }));
-    };
+  const handleCropClose = useCallback(() => {
+    if (rawImageForCrop) {
+      URL.revokeObjectURL(rawImageForCrop);
+    }
 
-    const addExperience = () => {
-        setData((prev) => ({
-            ...prev,
-            experience: [
-                ...prev.experience,
-                {
-                    company: "",
-                    role: "",
-                    startDate: "",
-                    endDate: "",
-                    isCurrent: false,
-                    description: "",
-                },
-            ],
-        }));
-    };
+    setRawImageForCrop("");
+    setCropModalOpen(false);
+  }, [rawImageForCrop]);
 
-    const removeExperience = (index) => {
-        setData((prev) => ({
-            ...prev,
-            experience: prev.experience.filter((_, i) => i !== index),
-        }));
-    };
+  const handleCropSave = useCallback(
+    async (croppedAreaPixels) => {
+      try {
+        const croppedFile = await getCroppedImageFile(
+          rawImageForCrop,
+          croppedAreaPixels,
+          "profile-photo.jpg"
+        );
 
-    const updateExperience = (index, key, value) => {
-        setData((prev) => {
-            const updated = [...prev.experience];
-            updated[index] = {
-                ...updated[index],
-                [key]: value,
-            };
+        const previewUrl = URL.createObjectURL(croppedFile);
 
-            if (key === "isCurrent" && value) {
-                updated[index].endDate = "";
-            }
+        if (photoPreview && photoPreview.startsWith("blob:")) {
+          URL.revokeObjectURL(photoPreview);
+        }
 
-            return { ...prev, experience: updated };
+        setSelectedFile(croppedFile);
+        setPhotoPreview(previewUrl);
+        handleCropClose();
+      } catch (error) {
+        addToast({
+          type: "error",
+          message: "Failed to crop image",
         });
-    };
+      }
+    },
+    [addToast, handleCropClose, photoPreview, rawImageForCrop]
+  );
 
-    const handleSave = () => {
-        console.log(data);
-        // navigate("/profile");
-    };
+  const handleAddSkill = useCallback(() => {
+    const trimmedSkill = newSkill.trim();
+    if (!trimmedSkill) return;
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-950 to-black text-white">
-            <div className="max-w-5xl mx-auto px-4 py-10 pb-28 space-y-8">
-                <motion.div
-                    whileHover={{ y: -2 }}
-                    className="p-6 rounded-3xl bg-white/5 border border-white/10"
+    const alreadyExists = profileData.skills.some(
+      (skill) => skill.toLowerCase() === trimmedSkill.toLowerCase()
+    );
+
+    if (alreadyExists) {
+      addToast({
+        type: "error",
+        message: "Skill already added",
+      });
+      return;
+    }
+
+    setProfileData((prev) => ({
+      ...prev,
+      skills: [...prev.skills, trimmedSkill],
+    }));
+
+    setNewSkill("");
+  }, [addToast, newSkill, profileData.skills]);
+
+  const handleRemoveSkill = useCallback((skillToRemove) => {
+    setProfileData((prev) => ({
+      ...prev,
+      skills: prev.skills.filter((skill) => skill !== skillToRemove),
+    }));
+  }, []);
+
+  const handleAddExperience = useCallback(() => {
+    setProfileData((prev) => ({
+      ...prev,
+      experience: [
+        ...prev.experience,
+        {
+          company: "",
+          role: "",
+          startDate: "",
+          endDate: "",
+          isCurrent: false,
+          description: "",
+        },
+      ],
+    }));
+  }, []);
+
+  const handleRemoveExperience = useCallback((indexToRemove) => {
+    setProfileData((prev) => ({
+      ...prev,
+      experience: prev.experience.filter((_, index) => index !== indexToRemove),
+    }));
+  }, []);
+
+  const handleExperienceChange = useCallback((index, key, value) => {
+    setProfileData((prev) => {
+      const updatedExperience = [...prev.experience];
+
+      updatedExperience[index] = {
+        ...updatedExperience[index],
+        [key]: value,
+      };
+
+      if (key === "isCurrent" && value) {
+        updatedExperience[index].endDate = "";
+      }
+
+      return {
+        ...prev,
+        experience: updatedExperience,
+      };
+    });
+  }, []);
+
+  const handleSave = async () => {
+    if (isSaving) return;
+
+    try {
+      if (!profileData.firstName.trim() || !profileData.lastName.trim()) {
+        addToast({
+          type: "error",
+          message: "First name and last name are required",
+        });
+        return;
+      }
+
+      const formData = new FormData();
+
+      if (selectedFile) {
+        formData.append("photoUrl", selectedFile);
+      }
+
+      Object.entries(profileData).forEach(([key, value]) => {
+        if (key === "photoUrl") return;
+
+        if (key === "skills" || key === "experience") {
+          formData.append(key, JSON.stringify(value));
+          return;
+        }
+
+        formData.append(key, value ?? "");
+      });
+
+      setIsSaving(true);
+      const response = await updateProfile(formData);
+
+      dispatch(addUser(response?.data));
+
+      addToast({
+        type: "success",
+        message: response?.message || "Profile updated successfully",
+      });
+
+      navigate("/profile");
+    } catch (error) {
+      addToast({
+        type: "error",
+        message:
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update profile",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-black text-white">
+        <div className="pointer-events-none absolute left-1/2 top-20 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-20 right-10 h-[260px] w-[260px] rounded-full bg-purple-500/10 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-5xl space-y-8 px-4 py-8 pb-28 sm:py-10">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-gray-300 backdrop-blur-xl">
+              <span className="h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_18px_rgba(99,102,241,0.8)]" />
+              Profile Builder
+            </div>
+
+            <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+              Edit Profile
+            </h1>
+
+            <p className="mt-2 max-w-2xl text-sm text-gray-400 sm:text-base">
+              Keep your developer identity updated so people can connect,
+              collaborate, and discover your work.
+            </p>
+          </div>
+
+          <motion.section
+            whileHover={{ y: -2 }}
+            className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:p-6"
+          >
+            <div className="flex flex-col items-center gap-7 md:flex-row md:items-center">
+              <div className="flex w-full justify-center md:w-auto">
+                <div className="group relative">
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-500/40 via-purple-500/30 to-sky-400/30 blur-md" />
+
+                  <img
+                    src={photoPreview}
+                    alt="Profile"
+                    className="relative h-32 w-32 rounded-full border border-white/20 object-cover shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+                  />
+
+                  <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center rounded-full bg-black/65 text-white opacity-0 transition group-hover:opacity-100">
+                    <CameraOutlined className="text-xl" />
+                    <span className="mt-1 text-xs">Change</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handlePhotoChange}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="grid w-full flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+                <InputField
+                  label="First Name"
+                  value={profileData.firstName}
+                  onChange={(value) => handleFieldChange("firstName", value)}
+                />
+
+                <InputField
+                  label="Last Name"
+                  value={profileData.lastName}
+                  onChange={(value) => handleFieldChange("lastName", value)}
+                />
+
+                <DatePicker
+                  label="Date of Birth"
+                  value={profileData.dob}
+                  onChange={(value) => handleFieldChange("dob", value)}
+                  type="date"
+                />
+
+                <SelectField
+                  label="Gender"
+                  value={profileData.gender}
+                  onChange={(value) => handleFieldChange("gender", value)}
+                  options={GENDER_OPTIONS}
+                  placeholder="Select Gender"
+                />
+
+                <InputField
+                  label="Role"
+                  value={profileData.role}
+                  onChange={(value) => handleFieldChange("role", value)}
+                />
+
+                <InputField
+                  label="Location"
+                  value={profileData.location}
+                  onChange={(value) => handleFieldChange("location", value)}
+                />
+              </div>
+            </div>
+          </motion.section>
+
+          <motion.section
+            whileHover={{ y: -2 }}
+            className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
+          >
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold">About</h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Tell others what you build, what you like, and what you are
+                looking for.
+              </p>
+            </div>
+
+            <textarea
+              value={profileData.about}
+              onChange={(event) => handleFieldChange("about", event.target.value)}
+              rows={4}
+              maxLength={300}
+              className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-4 text-white outline-none transition placeholder:text-gray-500 focus:border-indigo-500"
+              placeholder="Write something about yourself"
+            />
+
+            <div className="mt-2 text-right text-xs text-gray-500">
+              {profileData.about.length}/300
+            </div>
+          </motion.section>
+
+          <motion.section
+            whileHover={{ y: -2 }}
+            className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
+          >
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">Skills</h2>
+                <p className="mt-1 text-sm text-gray-400">
+                  Add the technologies and tools you are confident with.
+                </p>
+              </div>
+
+              <span className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs text-indigo-300">
+                {profileData.skills.length} skills
+              </span>
+            </div>
+
+            {profileData.skills.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {profileData.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="group flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/15 px-3 py-1.5 text-sm text-indigo-100"
+                  >
+                    {skill}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSkill(skill)}
+                      className="text-indigo-200 transition hover:text-red-300"
+                      aria-label={`Remove ${skill}`}
+                    >
+                      <DeleteOutlined />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                value={newSkill}
+                onChange={(event) => setNewSkill(event.target.value)}
+                placeholder="Add skill e.g. React, Node.js"
+                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-indigo-500"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === ",") {
+                    event.preventDefault();
+                    handleAddSkill();
+                  }
+                }}
+              />
+
+              <Button variant="primary" onClick={handleAddSkill}>
+                <PlusOutlined />
+                Add
+              </Button>
+            </div>
+          </motion.section>
+
+          <motion.section
+            whileHover={{ y: -2 }}
+            className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
+          >
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">Experience</h2>
+                <p className="mt-1 text-sm text-gray-400">
+                  Add your internships, jobs, freelance work, or project roles.
+                </p>
+              </div>
+
+              <Button variant="primary" onClick={handleAddExperience}>
+                <PlusOutlined />
+                Add
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              {profileData.experience.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-center text-sm text-gray-400">
+                  No experience added yet.
+                </div>
+              )}
+
+              {profileData.experience.map((experienceItem, index) => (
+                <div
+                  key={index}
+                  className="rounded-2xl border border-white/10 bg-black/20 p-4"
                 >
-                    <div className="flex flex-col md:flex-row items-center md:items-center gap-6">
-                        <div className="flex justify-center w-full md:w-auto">
-                            <div className="relative group">
-                                <img
-                                    src={photoPreview}
-                                    alt="Profile"
-                                    className="w-28 h-28 rounded-full object-cover border border-white/20"
-                                />
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-300">
+                      Experience #{index + 1}
+                    </span>
 
-                                <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-full cursor-pointer transition">
-                                    <CameraOutlined />
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (!file) return;
-                                            setPhotoPreview(URL.createObjectURL(file));
-                                        }}
-                                    />
-                                </label>
-                            </div>
-                        </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExperience(index)}
+                      className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300 transition hover:bg-red-500/20"
+                      aria-label={`Remove experience ${index + 1}`}
+                    >
+                      <DeleteOutlined />
+                    </button>
+                  </div>
 
-                        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                            <FloatingInput
-                                label="First Name"
-                                value={data.firstName}
-                                onChange={(v) => handleChange("firstName", v)}
-                            />
-
-                            <FloatingInput
-                                label="Last Name"
-                                value={data.lastName}
-                                onChange={(v) => handleChange("lastName", v)}
-                            />
-
-                           
-
-                            <FloatingInput
-                                label="Role"
-                                value={data.role}
-                                onChange={(v) => handleChange("role", v)}
-                            />
-
-                            <FloatingInput
-                                label="Location"
-                                value={data.location}
-                                onChange={(v) => handleChange("location", v)}
-                            />
-
-
-
-
-
-                        </div>
-                    </div>
-                </motion.div>
-
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h2 className="text-lg font-semibold mb-3">About</h2>
-                    <textarea
-                        value={data.about}
-                        onChange={(e) => handleChange("about", e.target.value)}
-                        rows={4}
-                        className="w-full bg-white/5 p-3 rounded-lg border border-white/10 outline-none text-white placeholder:text-gray-500 focus:border-indigo-500 transition"
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <InputField
+                      label="Company"
+                      value={experienceItem.company}
+                      onChange={(value) =>
+                        handleExperienceChange(index, "company", value)
+                      }
                     />
-                </div>
 
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h2 className="text-lg font-semibold mb-3">Skills</h2>
-
-                    <div className="flex flex-wrap gap-2 mb-3">
-                        {data.skills.map((skill, i) => (
-                            <span
-                                key={i}
-                                className="px-3 py-1 bg-indigo-500/20 rounded-full flex items-center gap-2 text-sm border border-indigo-500/20"
-                            >
-                                {skill}
-                                <button type="button" onClick={() => removeSkill(skill)}>
-                                    <DeleteOutlined />
-                                </button>
-                            </span>
-                        ))}
-                    </div>
-
-                    <div className="flex gap-2">
-                        <input
-                            value={newSkill}
-                            onChange={(e) => setNewSkill(e.target.value)}
-                            placeholder="Add skill"
-                            className="flex-1 bg-white/5 px-3 py-2 rounded-lg border border-white/10 outline-none text-white placeholder:text-gray-500 focus:border-indigo-500"
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    addSkill();
-                                }
-                            }}
-                        />
-
-                        <Button
-                            variant="primary"
-                            onClick={addSkill}
-                            
-                        >
-                            Add
-                        </Button>
-                    </div>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-semibold">Experience</h2>
-                        <Button
-                            variant="primary"
-                            onClick={addExperience}
-                            
-                        >
-                            <PlusOutlined />
-                            Add
-                        </Button>
-                    </div>
-
-                    <div className="space-y-4">
-                        {data.experience.map((exp, i) => (
-                            <div
-                                key={i}
-                                className="p-4 rounded-xl bg-white/5 border border-white/10"
-                            >
-                                <div className="grid md:grid-cols-2 gap-3">
-                                    <FloatingInput
-                                        label="Company"
-                                        value={exp.company}
-                                        onChange={(v) => updateExperience(i, "company", v)}
-                                    />
-
-                                    <FloatingInput
-                                        label="Role"
-                                        value={exp.role}
-                                        onChange={(v) => updateExperience(i, "role", v)}
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-                                    <div className="flex flex-col gap-1">
-                                        <label className="text-xs text-gray-400">Start</label>
-                                        <input
-                                            type="month"
-                                            value={exp.startDate || ""}
-                                            onChange={(e) =>
-                                                updateExperience(i, "startDate", e.target.value)
-                                            }
-                                            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-indigo-500 transition"
-                                        />
-                                    </div>
-
-                                    <div className="flex flex-col gap-1">
-                                        <label className="text-xs text-gray-400">End</label>
-                                        <input
-                                            type="month"
-                                            disabled={exp.isCurrent}
-                                            value={exp.endDate || ""}
-                                            onChange={(e) =>
-                                                updateExperience(i, "endDate", e.target.value)
-                                            }
-                                            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-indigo-500 disabled:opacity-50 transition"
-                                        />
-                                    </div>
-                                </div>
-
-                                <textarea
-                                    value={exp.description}
-                                    onChange={(e) =>
-                                        updateExperience(i, "description", e.target.value)
-                                    }
-                                    className="w-full mt-3 bg-white/5 p-3 rounded-lg border border-white/10 outline-none text-white placeholder:text-gray-500 focus:border-indigo-500 transition"
-                                    placeholder="Description"
-                                    rows={4}
-                                />
-
-                                <div className="flex justify-between items-center mt-3">
-                                    <label className="flex items-center gap-2 text-sm text-gray-400">
-                                        <input
-                                            type="checkbox"
-                                            checked={exp.isCurrent}
-                                            onChange={(e) =>
-                                                updateExperience(i, "isCurrent", e.target.checked)
-                                            }
-                                        />
-                                        Current
-                                    </label>
-
-                                    <button type="button" onClick={() => removeExperience(i)}>
-                                        <DeleteOutlined />
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                    <InputWithIcon
-                        icon={<GithubOutlined />}
-                        value={data.github}
-                        onChange={(v) => handleChange("github", v)}
-                        placeholder="GitHub URL"
+                    <InputField
+                      label="Role"
+                      value={experienceItem.role}
+                      onChange={(value) =>
+                        handleExperienceChange(index, "role", value)
+                      }
                     />
-                    <InputWithIcon
-                        icon={<LinkedinOutlined />}
-                        value={data.linkedin}
-                        onChange={(v) => handleChange("linkedin", v)}
-                        placeholder="LinkedIn URL"
+                  </div>
+
+                  <div className="mt-3 grid gap-3 md:grid-cols-2">
+                    <DatePicker
+                      label="Start Date"
+                      value={experienceItem.startDate}
+                      onChange={(value) =>
+                        handleExperienceChange(index, "startDate", value)
+                      }
+                      type="month"
                     />
-                    <InputWithIcon
-                        icon={<GlobalOutlined />}
-                        value={data.portfolio}
-                        onChange={(v) => handleChange("portfolio", v)}
-                        placeholder="Portfolio URL"
+
+                    <DatePicker
+                      label="End Date"
+                      value={experienceItem.endDate}
+                      onChange={(value) =>
+                        handleExperienceChange(index, "endDate", value)
+                      }
+                      type="month"
+                      disabled={experienceItem.isCurrent}
                     />
+                  </div>
+
+                  <textarea
+                    value={experienceItem.description}
+                    onChange={(event) =>
+                      handleExperienceChange(
+                        index,
+                        "description",
+                        event.target.value
+                      )
+                    }
+                    className="mt-3 w-full resize-none rounded-xl border border-white/10 bg-white/5 p-4 text-white outline-none transition placeholder:text-gray-500 focus:border-indigo-500"
+                    placeholder="Describe your role, work, or achievements"
+                    rows={4}
+                  />
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <label className="flex items-center gap-2 text-sm text-gray-400">
+                      <input
+                        type="checkbox"
+                        checked={experienceItem.isCurrent}
+                        onChange={(event) =>
+                          handleExperienceChange(
+                            index,
+                            "isCurrent",
+                            event.target.checked
+                          )
+                        }
+                        className="checkbox checkbox-sm border-white/20"
+                      />
+                      Currently working here
+                    </label>
+
+                    {experienceItem.isCurrent && (
+                      <span className="rounded-full bg-green-500/10 px-3 py-1 text-xs text-green-400">
+                        Present
+                      </span>
+                    )}
+                  </div>
                 </div>
+              ))}
+            </div>
+          </motion.section>
+
+          <motion.section
+            whileHover={{ y: -2 }}
+            className="space-y-3 rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
+          >
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold">Social Links</h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Add links that help others verify and explore your work.
+              </p>
             </div>
 
-            <div className="fixed bottom-0 left-0 w-full bg-black/30 backdrop-blur border-t border-white/10 p-2 flex justify-center">
-                <div className="w-full max-w-5xl flex justify-center gap-3">
-                    <Button variant={"default"} onClick={() => navigate("/profile")}>Cancel</Button>
-                    <Button variant={"accent"} onClick={handleSave} className="bg-indigo-500">
-                       Update Profile
-                    </Button>
-                </div>
-            </div>
+            <IconInput
+              label="GitHub URL"
+              icon={<GithubOutlined />}
+              value={profileData.github}
+              onChange={(value) => handleFieldChange("github", value)}
+              placeholder="https://github.com/username"
+            />
+
+            <IconInput
+              label="LinkedIn URL"
+              icon={<LinkedinOutlined />}
+              value={profileData.linkedin}
+              onChange={(value) => handleFieldChange("linkedin", value)}
+              placeholder="https://linkedin.com/in/username"
+            />
+
+            <IconInput
+              label="Portfolio URL"
+              icon={<GlobalOutlined />}
+              value={profileData.portfolio}
+              onChange={(value) => handleFieldChange("portfolio", value)}
+              placeholder="https://yourportfolio.com"
+            />
+          </motion.section>
         </div>
-    );
+
+        <div className="fixed bottom-0 left-0 z-40 flex w-full justify-center border-t border-white/10 bg-black/40 p-3 backdrop-blur-xl">
+          <div className="flex w-full max-w-5xl justify-center gap-3">
+            <Button variant="default" onClick={() => navigate("/profile")}>
+              Cancel
+            </Button>
+
+            <Button
+              variant="accent"
+              className="bg-indigo-500"
+              onClick={handleSave}
+              loading={isSaving}
+              disabled={isSaving}
+            >
+              Update Profile
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <ImageCropModal
+        image={rawImageForCrop}
+        open={cropModalOpen}
+        onClose={handleCropClose}
+        onSave={handleCropSave}
+        aspect={1}
+        cropShape="round"
+      />
+    </>
+  );
 }
 
-function FloatingInput({ label, value, onChange }) {
-    return (
-        <div className="relative">
-            <input
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className="peer w-full bg-white/5 px-3 pt-5 pb-2 rounded-lg border border-white/10 outline-none text-white placeholder:text-gray-500 focus:border-indigo-500 transition"
-            />
-            <label className="absolute left-3 top-2 text-xs text-gray-400">
-                {label}
-            </label>
-        </div>
-    );
-}
-
-function InputWithIcon({ icon, value, onChange, placeholder }) {
-    return (
-        <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
-            {icon}
-            <input
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                placeholder={placeholder}
-                className="bg-transparent flex-1 outline-none text-white placeholder:text-gray-500"
-            />
-        </div>
-    );
+function formatDateForInput(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString().split("T")[0];
 }
