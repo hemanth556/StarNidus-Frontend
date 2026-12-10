@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import ErrorState from "../../Components/Common/ErroeState";
 import Loader from "../../Components/Common/Loader/Loader";
 import PageNotFound from "../../Components/Common/PageNotFound";
@@ -8,12 +8,13 @@ import { JobsLayout, panel } from "./JobsLayout";
 
 export default function JobApplication() {
   const { jobId } = useParams();
+  const { state } = useLocation();
   const { job, error, isLoading, retry } = useJob(jobId);
   const jobPath = `/jobs/${encodeURIComponent(jobId)}`;
 
   if (isLoading) {
     return (
-      <JobsLayout backTo={jobPath} backLabel="Back to role">
+      <JobsLayout backTo={jobPath} backState={state} backLabel="Back to role">
         <Loader type="skeleton" />
       </JobsLayout>
     );
@@ -23,7 +24,7 @@ export default function JobApplication() {
   if (error) return <ErrorState title="Could not load this job" onRetry={retry} />;
 
   return (
-    <JobsLayout backTo={jobPath} backLabel="Back to role">
+    <JobsLayout backTo={jobPath} backState={state} backLabel="Back to role">
       <header className="mb-8">
         <p className="text-sm text-indigo-200">{job.company.legalName}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">

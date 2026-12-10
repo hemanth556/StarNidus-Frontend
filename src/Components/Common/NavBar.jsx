@@ -3,7 +3,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
   BankOutlined,
+  CodeOutlined,
+  SolutionOutlined,
   FileTextOutlined,
+  ReadOutlined,
   HomeOutlined,
   TeamOutlined,
   UserAddOutlined,
@@ -59,6 +62,9 @@ function NavBar() {
     { to: "/home", label: "Home", icon: <HomeOutlined /> },
     { to: "/connections", label: "Connections", icon: <TeamOutlined /> },
     { to: "/requests", label: "Requests", icon: <UserAddOutlined /> },
+    { to: "/blogs", label: "Blogs", icon: <ReadOutlined /> },
+    { to: "/projects", label: "Projects", icon: <CodeOutlined /> },
+    { to: "/collaborations", label: "Collaborations", icon: <SolutionOutlined /> },
   ];
 
   return (
@@ -202,6 +208,7 @@ function NavBar() {
             <Link
               key={item.to}
               to={item.to}
+              aria-label={item.label}
               className={`btn btn-circle btn-lg 
                  ${location.pathname === item.to
                   ? "bg-indigo-500 text-white"

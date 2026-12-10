@@ -30,13 +30,42 @@ export async function publishEmployerJob({ companyId, jobId }) {
   return response.data;
 }
 
-export async function getEmployerApplications({ companyId, jobId, page, signal }) {
+function employerJobPath(companyId, jobId) {
+  return `/companies/${encodeURIComponent(companyId)}/jobs/${encodeURIComponent(jobId)}`;
+}
+
+export async function getEmployerJobDraft(companyId, jobId, signal) {
+  const response = await Api.get(employerJobPath(companyId, jobId), { signal });
+  return response.data;
+}
+
+export async function updateEmployerJobDraft({ companyId, jobId, ...details }) {
+  const response = await Api.patch(employerJobPath(companyId, jobId), details);
+  return response.data;
+}
+
+export async function closeEmployerJob({ companyId, jobId }) {
+  const response = await Api.patch(`${employerJobPath(companyId, jobId)}/close`);
+  return response.data;
+}
+
+export async function getEmployerApplications({ companyId, jobId, page, filter, sort, requirementId, signal }) {
   const companyPath = encodeURIComponent(companyId);
   const jobPath = encodeURIComponent(jobId);
   const response = await Api.get(`/companies/${companyPath}/jobs/${jobPath}/applications`, {
-    params: { page },
+    params: { page, filter, sort, requirementId },
     signal,
   });
+
+  return response.data;
+}
+
+export async function updateApplicationShortlist({ companyId, jobId, applicationId, shortlisted }) {
+  const applicationPath = encodeURIComponent(applicationId);
+  const response = await Api.patch(
+    `${employerJobPath(companyId, jobId)}/applications/${applicationPath}/shortlist`,
+    { shortlisted }
+  );
 
   return response.data;
 }

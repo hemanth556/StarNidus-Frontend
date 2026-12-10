@@ -1,5 +1,6 @@
 import { motion, useAnimation } from "framer-motion";
 import React, { useEffect, useState } from "react";
+import PhotoBackdrop from "../PhotoBackdrop";
 
 const SWIPE_THRESHOLD = 120;
 
@@ -50,21 +51,11 @@ function UserCards({ user, onSwipe }) {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-64px)] w-full flex items-center justify-center overflow-hidden relative px-4">
-      {/* Blurred Background */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={user.photoUrl}
-          alt=""
-          className="w-full h-full object-cover blur-sm scale-105 opacity-35"
-          onError={(e) => {
-            e.currentTarget.src =
-              "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200";
-          }}
-        />
-      </div>
-
-      <div className="absolute inset-0 z-10 bg-black/75" />
+    <div className="relative isolate flex min-h-[calc(100vh-64px)] w-full items-center justify-center overflow-hidden px-4">
+      <PhotoBackdrop
+        photo={user.photoUrl}
+        fallback="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
+      />
 
       {/* CARD */}
       <motion.div

@@ -1,16 +1,26 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { submitJobApplication } from "../../api/jobs";
+import { listProjects } from "../../api/projects";
 import useAxiosMutation from "../../api/useAxiosMutation";
 import { useToast } from "../../ContextApi/Toastprovider";
+import usePaginatedList from "../../hooks/usePaginatedList";
 import Button from "../Common/Button";
+import ApplicationProjectFields from "./ApplicationProjectFields";
 
-const control =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-indigo-400 disabled:opacity-60";
+const MAX_PROJECTS = 3;
+const loadPortfolioProjects = (page, signal) => listProjects(page, signal, "published");
+const nextPortfolioPage = (page) => page.hasMore ? page.page + 1 : undefined;
 
 export default function ApplicationForm({ job }) {
   const { addToast } = useToast();
   const [submitted, setSubmitted] = useState(false);
+  const [projectIds, setProjectIds] = useState([0]);
+  const [submittedIds, setSubmittedIds] = useState([]);
+  const [missingRequirements, setMissingRequirements] = useState([]);
+  const nextProjectId = useRef(1);
+  const portfolio = usePaginatedList(loadPortfolioProjects, nextPortfolioPage);
+  const portfolioProjects = [...new Map(portfolio.pages.flatMap(({ data }) => data.map((project) => [project.postId, project]))).values()];
   const { mutate, isPending, error } = useAxiosMutation({
     mutationFn: submitJobApplication,
     onSuccess: () => {
@@ -28,13 +38,35 @@ export default function ApplicationForm({ job }) {
     if (isPending || alreadyApplied) return;
 
     const fields = new FormData(event.currentTarget);
+    const projects = projectIds.map((id) => ({
+      title: fields.get(`${id}.title`).trim(),
+      projectUrl: fields.get(`${id}.projectUrl`).trim(),
+      portfolioProjectId: fields.get(`${id}.portfolioProjectId`) || undefined,
+      contribution: fields.get(`${id}.contribution`).trim(),
+      requirementIds: fields.getAll(`${id}.requirementIds`),
+    }));
+    const missing = projectIds.filter((_, index) => !projects[index].requirementIds.length);
+    setMissingRequirements(missing);
+    if (missing.length) return;
 
-    mutate({
-      jobId: job._id,
-      requirementId: fields.get("requirementId"),
-      projectUrl: fields.get("projectUrl").trim(),
-      contribution: fields.get("contribution").trim(),
-    });
+    setSubmittedIds(projectIds);
+    mutate({ jobId: job._id, projects });
+  }
+
+  function addProject() {
+    const id = nextProjectId.current++;
+    setProjectIds((current) => current.length < MAX_PROJECTS ? [...current, id] : current);
+  }
+
+  function getProjectErrors(id) {
+    const prefix = `projects.${submittedIds.indexOf(id)}.`;
+    const errors = Object.fromEntries(
+      Object.entries(fieldErrors ?? {})
+        .filter(([field]) => field.startsWith(prefix))
+        .map(([field, message]) => [field.slice(prefix.length), message])
+    );
+    if (missingRequirements.includes(id)) errors.requirementIds = "Select at least one requirement.";
+    return errors;
   }
 
   if (submitted || alreadyApplied) {
@@ -59,72 +91,42 @@ export default function ApplicationForm({ job }) {
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={isPending} className="space-y-5">
-        <label className="block space-y-2">
-          <span className="text-sm font-medium text-gray-200">Job requirement</span>
-          <select
-            name="requirementId"
-            className={control}
-            defaultValue=""
-            aria-invalid={Boolean(fieldErrors?.requirementId)}
-            required
-          >
-            <option value="" disabled className="bg-gray-950">
-              Choose the requirement your project demonstrates
-            </option>
-            {job.requirements.map(({ _id, description }) => (
-              <option key={_id} value={_id} className="bg-gray-950">
-                {description}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="text-sm leading-6 text-gray-300">
+          Attach up to three projects. Share a demo, repository, or pull request and select the requirements each project demonstrates.
+        </p>
 
-        <label className="block space-y-2">
-          <span className="text-sm font-medium text-gray-200">Project link</span>
-          <input
-            name="projectUrl"
-            type="url"
-            placeholder="https://..."
-            className={control}
-            maxLength={500}
-            aria-invalid={Boolean(fieldErrors?.projectUrl)}
-            required
+        {projectIds.map((id, index) => (
+          <ApplicationProjectFields
+            key={id}
+            projectId={id}
+            index={index}
+            requirements={job.requirements}
+            portfolioProjects={portfolioProjects}
+            errors={getProjectErrors(id)}
+            onRemove={projectIds.length > 1 ? () => setProjectIds((current) => current.filter((item) => item !== id)) : undefined}
           />
-          <span className="block text-sm text-gray-400">
-            Link to a demo, repository, or pull request.
-          </span>
-        </label>
+        ))}
 
-        <label className="block space-y-2">
-          <span className="text-sm font-medium text-gray-200">
-            What did you personally build?
-          </span>
-          <textarea
-            name="contribution"
-            rows={5}
-            className={control}
-            maxLength={2000}
-            aria-invalid={Boolean(fieldErrors?.contribution)}
-            required
-          />
-        </label>
+        {portfolio.hasNextPage && !portfolio.isError && (
+          <Button onClick={portfolio.fetchNextPage} loading={portfolio.isFetchingNextPage}>Load more of my projects</Button>
+        )}
+
+        {projectIds.some((id) => missingRequirements.includes(id)) && (
+          <p role="alert" className="text-sm text-red-300">Select a requirement for every project before submitting.</p>
+        )}
 
         {error && (
           <div role="alert" className="rounded-xl border border-red-400/20 p-4 text-sm text-red-300">
-            <p>{response?.data?.message || "Could not submit your application. Please try again."}</p>
-            {fieldErrors && (
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {Object.entries(fieldErrors).map(([field, message]) => (
-                  <li key={field}>{message}</li>
-                ))}
-              </ul>
-            )}
+            <p>{response?.status === 404
+              ? "This job is no longer accepting applications."
+              : response?.data?.message || "Could not submit your application. Please try again."}</p>
           </div>
         )}
 
-        <Button type="submit" variant="primary" loading={isPending}>
-          Submit application
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          {projectIds.length < MAX_PROJECTS && <Button onClick={addProject}>Add another project</Button>}
+          <Button type="submit" variant="primary" loading={isPending}>Submit application</Button>
+        </div>
       </fieldset>
     </form>
   );

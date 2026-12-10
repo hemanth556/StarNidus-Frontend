@@ -20,6 +20,19 @@ export function getNextConnectionPage(lastPage) {
   return lastPage.hasMore ? Number(lastPage.page) + 1 : undefined;
 }
 
+export async function findConnectionPeople({ page, scope, query, signal }) {
+  const response = await Api.get("/connection/people", {
+    params: { page, scope, q: query },
+    signal,
+  });
+  return response.data;
+}
+
+export async function sendConnectionRequest(personId) {
+  const response = await Api.post(`/request/send/interested/${encodeURIComponent(personId)}`);
+  return response.data;
+}
+
 export async function updateConnection({ status, id }) {
   if (!status || !id) throw new Error("Invalid Request");
 

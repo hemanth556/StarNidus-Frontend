@@ -1,6 +1,6 @@
 import { useState } from "react";
 import star from "./../../assets/star.png"
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import Button from "../Common/Button";
@@ -8,7 +8,7 @@ import { useToast } from "../../ContextApi/Toastprovider";
 import { signIn } from "../../api/auth";
 import { addUser } from "../../Store/userSlice";
 
-function Login() {
+function Login({ jobApplication, profileLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,7 +16,6 @@ function Login() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const { addToast } = useToast();
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,7 +34,6 @@ function Login() {
       const response = await signIn({ emailId: email, password });
       dispatch(addUser(response.data));
       addToast({ type: "success", message: "Sign in successful" });
-      navigate("/home");
     } catch (error) {
       addToast({
         type: "error",
@@ -64,7 +62,7 @@ function Login() {
           </h2>
 
           <p className="mt-2 text-center text-sm text-gray-400">
-            Sign in to continue building connections
+            {jobApplication ? "Sign in to continue your job application" : "Sign in to continue building connections"}
           </p>
 
           {/* Form */}
@@ -129,6 +127,7 @@ function Login() {
             New here?{" "}
             <Link
               to="/signup"
+              state={jobApplication ? { jobApplication } : profileLogin}
               className="font-semibold text-indigo-400 hover:text-indigo-300"
             >
               Create account

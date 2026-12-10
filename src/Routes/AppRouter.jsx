@@ -1,29 +1,44 @@
-import React, { useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import MainPage from '../Pages/MainPage'
 import Login from '../Components/AuthComponents/Login'
 import SignUp from '../Components/AuthComponents/SignUp'
 import PageNotFound from '../Components/Common/PageNotFound'
 import HeroSection from '../Components/Common/HeroSection'
-import RippleLoader from '../Components/Common/Loader/Loader'
 import { useSelector } from 'react-redux'
 import Home from '../Pages/Home'
 import Testing from '../Pages/Testing'
-import CreateJob from "../Pages/Jobs/CreateJob";
-import EmployerJobs from "../Pages/Jobs/EmployerJobs";
-import EmployerApplications from "../Pages/Jobs/EmployerApplications";
-import CompanyVerification from "../Pages/Jobs/CompanyVerification";
-import AdminCompanyReviews from "../Pages/Jobs/AdminCompanyReviews";
 import MyProfile from '../Components/Profile/MyProfile'
 import MyRequests from '../Components/Connections/MyRequests'
 import MyConnections from '../Components/Connections/MyConnections'
 import EditProfile from '../Components/Profile/EditProfile'
 import Settings from '../Pages/Settings'
 import UserCards from '../Components/Common/Usercard/FeedCards'
-import Jobs from '../Pages/Jobs/Jobs'
-import JobDetails from '../Pages/Jobs/JobDetails'
-import JobApplication from '../Pages/Jobs/JobApplication'
-import MyApplications from '../Pages/Jobs/MyApplications'
+import { protectedBlogRoutes, publicBlogRoutes } from './BlogRoutes'
+import { protectedCollaborationRoutes, publicCollaborationRoutes } from './CollaborationRoutes'
+import { protectedJobRoutes, publicJobRoutes } from './JobRoutes'
+import { protectedProjectRoutes, publicProjectRoutes } from './ProjectRoutes'
+import { getJobApplicationIntent } from './jobApplicationIntent'
+import { getProfileLoginState, getProfileOrigin } from './profileOrigin'
+
+function LoginRoute({ isLoggedIn }) {
+    const { state } = useLocation()
+    const jobApplication = getJobApplicationIntent(state?.jobApplication)
+    const profileLogin = getProfileLoginState(state)
+
+    if (!isLoggedIn) return <Login jobApplication={jobApplication} profileLogin={profileLogin} />
+    if (!jobApplication) {
+        return <Navigate to={profileLogin?.profileAfterLogin ?? "/home"} replace state={getProfileOrigin(profileLogin?.profileOrigin)?.state} />
+    }
+
+    return (
+        <Navigate
+            to={`/jobs/${jobApplication.jobId}/apply`}
+            replace
+            state={{ jobsSearch: jobApplication.jobsSearch }}
+        />
+    )
+}
+
 function AppRouter() {
     const user = useSelector((state)=>state.user)
     const isLoggedIn=user!=null
@@ -33,13 +48,13 @@ function AppRouter() {
                 isLoggedIn ? <Navigate to="/home" /> : <Navigate to="/welcome" />
             } />
             {/* public Routes */}
-            <Route path='/login' element={
-                isLoggedIn ? <Navigate to="/home" /> : <Login/>
-            } />
+            <Route path='/login' element={<LoginRoute isLoggedIn={isLoggedIn} />} />
             <Route path='/signup' element={<SignUp/>}/>
             <Route path="/welcome" element={<HeroSection/>} />
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/jobs/:jobId" element={<JobDetails />} />
+            {publicJobRoutes}
+            {publicBlogRoutes}
+            {publicProjectRoutes}
+            {publicCollaborationRoutes}
 
 
             {/* protectedRoutes */}
@@ -51,20 +66,16 @@ function AppRouter() {
             >
                 <Route path='home' element={<Home/>}/>
                 <Route path='profile' element={<MyProfile/>}/>
+                <Route path='profile/:userId' element={<MyProfile/>}/>
                 <Route path='edit-profile' element={<EditProfile/>}/>
                 <Route path='settings' element={<Settings/>}/>
                 <Route path='connections' element={<MyConnections/>}/>
                 <Route path='requests' element={<MyRequests/>}/>
-                <Route path='jobs/:jobId/apply' element={<JobApplication/>}/>
-                <Route path="applications" element={<MyApplications />} />
-                <Route path="employer/jobs" element={<EmployerJobs />} />
-                <Route path="employer/verification" element={<CompanyVerification />} />
-                <Route path="admin/companies" element={<AdminCompanyReviews />} />
-                <Route path="employer/jobs/new" element={<CreateJob />} />
-                <Route path="employer/companies/:companyId/jobs/:jobId/applications" element={<EmployerApplications />} />
+                {protectedJobRoutes}
+                {protectedBlogRoutes}
+                {protectedProjectRoutes}
+                {protectedCollaborationRoutes}
                 <Route path='testing' element={<Testing/>}/>
-                
-
             </Route>
 
           <Route path='*' element={<PageNotFound/>} />

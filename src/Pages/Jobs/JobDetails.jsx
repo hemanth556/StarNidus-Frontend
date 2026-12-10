@@ -1,5 +1,5 @@
 import { ArrowRightOutlined } from "@ant-design/icons";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import ErrorState from "../../Components/Common/ErroeState";
 import Loader from "../../Components/Common/Loader/Loader";
 import PageNotFound from "../../Components/Common/PageNotFound";
@@ -8,11 +8,13 @@ import { JobsLayout, RoleIcon, focus, panel } from "./JobsLayout";
 
 export default function JobDetails() {
   const { jobId } = useParams();
+  const { state } = useLocation();
   const { job, error, isLoading, retry } = useJob(jobId);
+  const jobsPath = { pathname: "/jobs", search: state?.jobsSearch ?? "" };
 
   if (isLoading) {
     return (
-      <JobsLayout backTo="/jobs" backLabel="All jobs">
+      <JobsLayout backTo={jobsPath} backLabel="All jobs">
         <Loader type="skeleton" />
       </JobsLayout>
     );
@@ -22,7 +24,7 @@ export default function JobDetails() {
   if (error) return <ErrorState title="Could not load this job" onRetry={retry} />;
 
   return (
-    <JobsLayout backTo="/jobs" backLabel="All jobs">
+    <JobsLayout backTo={jobsPath} backLabel="All jobs">
       <header className="mb-8 flex items-start gap-4 sm:mb-10">
         <RoleIcon />
         <div>
@@ -57,6 +59,7 @@ export default function JobDetails() {
           </p>
           <Link
             to="apply"
+            state={state?.jobsSearch ? { jobsSearch: state.jobsSearch } : undefined}
             className={`mt-5 flex items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-colors hover:bg-indigo-400 ${focus}`}
           >
             Start application

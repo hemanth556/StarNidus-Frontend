@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../Common/Button";
-import { createJobDraft } from "../../api/employerJobs";
+import { createJobDraft, updateEmployerJobDraft } from "../../api/employerJobs";
 import useAxiosMutation from "../../api/useAxiosMutation";
 import { useToast } from "../../ContextApi/Toastprovider";
 
 const control =
   "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-indigo-400 disabled:opacity-60";
 
-export default function CreateJobForm({ companies, initialCompanyId }) {
+export default function CreateJobForm({ companies = [], initialCompanyId, draftToEdit }) {
   const { addToast } = useToast();
   const [draft, setDraft] = useState(null);
   const [requirementsError, setRequirementsError] = useState("");
   const { mutate, isPending, error } = useAxiosMutation({
-    mutationFn: createJobDraft,
+    mutationFn: draftToEdit ? updateEmployerJobDraft : createJobDraft,
     onSuccess: (savedDraft) => {
       setDraft(savedDraft);
       addToast({ type: "success", message: "Job draft saved." });
@@ -52,7 +52,8 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
 
     setRequirementsError("");
     mutate({
-      companyId: fields.get("companyId"),
+      companyId: draftToEdit?.companyId ?? fields.get("companyId"),
+      ...(draftToEdit && { jobId: draftToEdit.jobId, revision: draftToEdit.revision }),
       title: fields.get("title").trim(),
       description: fields.get("description").trim(),
       workArrangement: fields.get("workArrangement"),
@@ -88,7 +89,7 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={isPending} className="space-y-5">
-        <label className="block space-y-2">
+        {!draftToEdit && <label className="block space-y-2">
           <span className="text-sm font-medium text-gray-200">Company</span>
           <select
             name="companyId"
@@ -105,11 +106,11 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
               </option>
             ))}
           </select>
-        </label>
+        </label>}
 
         <label className="block space-y-2">
           <span className="text-sm font-medium text-gray-200">Job title</span>
-          <input name="title" className={control} required maxLength={120} />
+          <input name="title" className={control} defaultValue={draftToEdit?.title ?? ""} required maxLength={120} />
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -117,7 +118,7 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
             <span className="text-sm font-medium text-gray-200">
               Work arrangement
             </span>
-            <select name="workArrangement" className={control} defaultValue="" required>
+            <select name="workArrangement" className={control} defaultValue={draftToEdit?.workArrangement ?? ""} required>
               <option value="" disabled className="bg-gray-950">Select an arrangement</option>
               <option value="remote" className="bg-gray-950">Remote</option>
               <option value="hybrid" className="bg-gray-950">Hybrid</option>
@@ -127,13 +128,13 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
 
           <label className="block space-y-2">
             <span className="text-sm font-medium text-gray-200">Location (optional)</span>
-            <input name="location" className={control} maxLength={160} />
+            <input name="location" className={control} defaultValue={draftToEdit?.location ?? ""} maxLength={160} />
           </label>
         </div>
 
         <label className="block space-y-2">
           <span className="text-sm font-medium text-gray-200">Job description</span>
-          <textarea name="description" className={control} rows={5} required maxLength={5000} />
+          <textarea name="description" className={control} defaultValue={draftToEdit?.description ?? ""} rows={5} required maxLength={5000} />
         </label>
 
         <label className="block space-y-2">
@@ -145,6 +146,7 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
             name="requirements"
             className={control}
             rows={4}
+            defaultValue={draftToEdit?.requirements.map(({ description }) => description).join("\n") ?? ""}
             aria-describedby="requirements-help"
             required
           />
@@ -166,7 +168,7 @@ export default function CreateJobForm({ companies, initialCompanyId }) {
         )}
 
         <Button type="submit" variant="primary" loading={isPending}>
-          Save as draft
+          {draftToEdit ? "Save changes" : "Save as draft"}
         </Button>
       </fieldset>
     </form>

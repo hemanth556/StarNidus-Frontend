@@ -1,8 +1,8 @@
 import Api from "./api_instance";
 
-export async function getJobs(page, signal) {
+export async function getJobs(page, signal, { q, workArrangement } = {}) {
   const response = await Api.get("/jobs", {
-    params: { page },
+    params: { page, q: q || undefined, workArrangement: workArrangement || undefined },
     signal,
   });
 

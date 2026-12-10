@@ -28,7 +28,12 @@ function HeroSection() {
             </div>
           </Link>
 
-          <div className="hidden lg:flex lg:flex-1 lg:justify-end">
+          <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-5">
+            <Link to="/blogs" className="text-sm font-medium text-gray-300 transition hover:text-white">
+              Blogs
+            </Link>
+            <Link to="/projects" className="text-sm font-medium text-gray-300 transition hover:text-white">Projects</Link>
+            <Link to="/collaborations" className="text-sm font-medium text-gray-300 transition hover:text-white">Collaborations</Link>
             <Link
               to="/login"
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-white/20 hover:bg-white/10"
@@ -80,6 +85,15 @@ function HeroSection() {
                 </div>
 
                 <div className="mt-8 space-y-4">
+                  <Link
+                    to="/blogs"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base font-medium text-white transition hover:bg-white/10"
+                  >
+                    Blogs
+                  </Link>
+                  <Link to="/projects" onClick={() => setMenuOpen(false)} className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base font-medium text-white transition hover:bg-white/10">Projects</Link>
+                  <Link to="/collaborations" onClick={() => setMenuOpen(false)} className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base font-medium text-white transition hover:bg-white/10">Collaborations</Link>
                   <Link
                     to="/login"
                     onClick={() => setMenuOpen(false)}

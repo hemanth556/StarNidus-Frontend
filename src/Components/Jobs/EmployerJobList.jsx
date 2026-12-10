@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { getEmployerJobs, publishEmployerJob } from "../../api/employerJobs";
+import { closeEmployerJob, getEmployerJobs, publishEmployerJob } from "../../api/employerJobs";
 import { getNextJobsPage } from "../../api/jobs";
 import useAxiosMutation from "../../api/useAxiosMutation";
 import { useToast } from "../../ContextApi/Toastprovider";
 import usePaginatedList from "../../hooks/usePaginatedList";
 import Button from "../Common/Button";
+import ConfirmationModal from "../Common/ConfirmationModal";
 import EmptyState from "../Common/EmptyState";
 import ErrorState from "../Common/ErroeState";
 import Loader from "../Common/Loader/Loader";
@@ -22,9 +23,19 @@ const workArrangementLabels = {
   on_site: "On-site",
 };
 
+const jobActions = {
+  publish: { request: publishEmployerJob, success: "Job published.", failure: "Could not publish this job." },
+  close: { request: closeEmployerJob, success: "Job closed.", failure: "Could not close this job." },
+};
+
+function updateJobStatus({ action, ...job }) {
+  return jobActions[action].request(job);
+}
+
 export default function EmployerJobList({ companyId }) {
   const { addToast } = useToast();
-  const [publishingId, setPublishingId] = useState(null);
+  const [pendingJobId, setPendingJobId] = useState(null);
+  const [jobToClose, setJobToClose] = useState(null);
   const getPage = useCallback(
     (page, signal) => getEmployerJobs(companyId, page, signal),
     [companyId]
@@ -34,23 +45,25 @@ export default function EmployerJobList({ companyId }) {
     fetchNextPage, refetch,
   } = usePaginatedList(getPage, getNextJobsPage);
   const { mutate, isPending, error } = useAxiosMutation({
-    mutationFn: publishEmployerJob,
-    onSuccess: () => {
-      addToast({ type: "success", message: "Job published." });
+    mutationFn: updateJobStatus,
+    onSuccess: (_result, { action }) => {
+      setJobToClose(null);
+      addToast({ type: "success", message: jobActions[action].success });
       return refetch();
     },
-    onError: (requestError) => {
+    onError: (requestError, { action }) => {
+      setJobToClose(null);
       addToast({
         type: "error",
-        message: requestError.response?.data?.message || "Could not publish this job.",
+        message: requestError.response?.data?.message || jobActions[action].failure,
       });
     },
   });
 
-  function handlePublish(jobId) {
+  function handleJobAction(jobId, action) {
     if (isPending) return;
-    setPublishingId(jobId);
-    mutate({ companyId, jobId });
+    setPendingJobId(jobId);
+    mutate({ companyId, jobId, action });
   }
 
   if (isLoading) return <Loader type="connections" />;
@@ -67,7 +80,7 @@ export default function EmployerJobList({ companyId }) {
     <div className="space-y-4">
       {error && (
         <p role="alert" className="rounded-xl border border-red-400/20 p-4 text-sm text-red-300">
-          {error.response?.data?.message || "Could not publish this job."}
+          {error.response?.data?.message || "Could not update this job."}
         </p>
       )}
 
@@ -85,19 +98,32 @@ export default function EmployerJobList({ companyId }) {
               {workArrangementLabels[job.workArrangement]}
               {job.location && ` · ${job.location}`}
             </p>
+            {job.closedAt && (
+              <p className="mt-1 text-sm text-gray-400">
+                Closed <time dateTime={job.closedAt}>{new Date(job.closedAt).toLocaleDateString()}</time>
+              </p>
+            )}
           </div>
 
           {job.status === "draft" && (
-            <Button
-              variant="primary"
-              className="self-start sm:shrink-0 sm:self-center"
-              aria-label={`Publish ${job.title}`}
-              disabled={isPending}
-              loading={isPending && publishingId === job._id}
-              onClick={() => handlePublish(job._id)}
-            >
-              Publish
-            </Button>
+            <div className="flex flex-wrap items-center gap-4 sm:shrink-0">
+              <Link
+                to={`/employer/companies/${companyId}/jobs/${job._id}/edit`}
+                aria-label={`Edit draft for ${job.title}`}
+                className="text-sm font-semibold text-indigo-200 underline-offset-4 hover:underline"
+              >
+                Edit draft
+              </Link>
+              <Button
+                variant="primary"
+                aria-label={`Publish ${job.title}`}
+                disabled={isPending}
+                loading={isPending && pendingJobId === job._id}
+                onClick={() => handleJobAction(job._id, "publish")}
+              >
+                Publish
+              </Button>
+            </div>
           )}
 
           {(job.status === "published" || job.status === "closed") && (
@@ -118,6 +144,16 @@ export default function EmployerJobList({ companyId }) {
               >
                 View applications
               </Link>
+              {job.status === "published" && (
+                <Button
+                  variant="error"
+                  aria-label={`Close job ${job.title}`}
+                  disabled={isPending}
+                  onClick={() => setJobToClose(job)}
+                >
+                  Close job
+                </Button>
+              )}
             </div>
           )}
         </article>
@@ -135,6 +171,18 @@ export default function EmployerJobList({ companyId }) {
         <Button variant="primary" loading={isFetchingNextPage} onClick={fetchNextPage}>
           Load more jobs
         </Button>
+      )}
+
+      {jobToClose && (
+        <ConfirmationModal
+          isOpen
+          title="Close this job?"
+          message={`${jobToClose.title} will disappear from public jobs and stop accepting new applications. You can still review existing applications.`}
+          confirmText="Close job"
+          onConfirm={() => handleJobAction(jobToClose._id, "close")}
+          onCancel={() => { if (!isPending) setJobToClose(null); }}
+          loading={isPending}
+        />
       )}
     </div>
   );

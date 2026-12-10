@@ -1,10 +1,12 @@
 import { useState } from "react";
 import star from "./../../assets/star.png";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { EyeFilled, EyeInvisibleFilled } from "@ant-design/icons";
 import { signUp } from "../../api/auth";
 import { useToast } from "../../ContextApi/Toastprovider";
 import Button from "../Common/Button";
+import { getJobApplicationIntent } from "../../Routes/jobApplicationIntent";
+import { getProfileLoginState } from "../../Routes/profileOrigin";
 
 function SignUp() {
   const [show, setShow] = useState(false);
@@ -20,7 +22,10 @@ function SignUp() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const { addToast } = useToast();
+  const { state } = useLocation();
   const navigate = useNavigate();
+  const jobApplication = getJobApplicationIntent(state?.jobApplication);
+  const loginState = jobApplication ? { jobApplication } : getProfileLoginState(state);
   const [isSigningUp, setIsSigningUp] = useState(false);
 
   const handleSubmit = async (event) => {
@@ -44,7 +49,7 @@ function SignUp() {
         message: "Signed up successfully",
       });
 
-      navigate("/login");
+      navigate("/login", { state: loginState, replace: Boolean(loginState) });
     } catch (error) {
       addToast({
         type: "error",
@@ -168,6 +173,7 @@ function SignUp() {
             Already have an account?{" "}
             <Link
               to="/login"
+              state={loginState}
               className="text-indigo-400 hover:text-indigo-300 font-semibold"
             >
               Sign in

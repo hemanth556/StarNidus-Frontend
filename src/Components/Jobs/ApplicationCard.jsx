@@ -42,6 +42,7 @@ export default function ApplicationCard({ application }) {
           View job listing
         </Link>
       )}
+      {job?.status === "closed" && <p className="mt-4 text-sm text-gray-400">Job listing closed</p>}
     </article>
   );
 }

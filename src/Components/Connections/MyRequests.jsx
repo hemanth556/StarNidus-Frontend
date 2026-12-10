@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   UserAddOutlined,
   CheckOutlined,
@@ -14,6 +14,7 @@ import { getRequests, getNextConnectionPage, updateConnection } from "../../api/
 import usePaginatedList from "../../hooks/usePaginatedList";
 import ErrorState from "../Common/ErroeState";
 import { useToast } from "../../ContextApi/Toastprovider";
+import DeveloperProfileLink from "../Profile/DeveloperProfileLink";
 
 const DEFAULT_AVATAR =
   "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=200&h=200&fit=crop&auto=format";
@@ -154,7 +155,7 @@ export default function MyRequests() {
         <div className="space-y-4">
           <AnimatePresence>
             {requests.map((user) => (
-              <motion.div
+              <Motion.div
                 key={user.id}
                 initial={{ opacity: 0, y: 18, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -184,7 +185,7 @@ export default function MyRequests() {
 
                     <div className="min-w-0">
                       <h2 className="truncate text-lg font-semibold text-white">
-                        {user.name || "Unknown Developer"}
+                        <DeveloperProfileLink userId={user.userId}>{user.name || "Unknown Developer"}</DeveloperProfileLink>
                         {user.age ? (
                           <span className="text-white/60">, {user.age}</span>
                         ) : null}
@@ -240,7 +241,7 @@ export default function MyRequests() {
                     </Button>
                   </div>
                 </div>
-              </motion.div>
+              </Motion.div>
             ))}
           </AnimatePresence>
 
