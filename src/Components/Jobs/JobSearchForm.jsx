@@ -12,7 +12,7 @@ export default function JobSearchForm({ query, workArrangement, arrangements, on
 
   return (
     <form role="search" aria-label="Find developer jobs" onSubmit={handleSubmit} className={className}>
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] sm:items-end">
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] lg:gap-4">
         <label className="block space-y-2">
           <span className="text-sm font-medium text-gray-200">Job title or company</span>
           <input
@@ -32,7 +32,7 @@ export default function JobSearchForm({ query, workArrangement, arrangements, on
             {Object.entries(arrangements).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <Button type="submit" variant="primary" className="min-h-12">
+        <Button type="submit" variant="primary" className="min-h-12 sm:col-span-2 lg:col-span-1">
           <SearchOutlined aria-hidden="true" /> Search jobs
         </Button>
       </div>

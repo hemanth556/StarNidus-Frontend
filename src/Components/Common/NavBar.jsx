@@ -1,240 +1,131 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import {
-  BankOutlined,
-  CodeOutlined,
-  SolutionOutlined,
-  FileTextOutlined,
-  ReadOutlined,
-  HomeOutlined,
-  TeamOutlined,
-  UserAddOutlined,
-  SettingOutlined,
-  LogoutOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
-import star from "./../../assets/star.png"
+import { createElement, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { CodeOutlined, DownOutlined, FileAddOutlined, FolderAddOutlined, HomeOutlined, InboxOutlined, LogoutOutlined, MenuOutlined, MessageOutlined, ReadOutlined, SettingOutlined, SolutionOutlined, TeamOutlined, UserOutlined } from "@ant-design/icons";
+import star from "../../assets/star.png";
 import { signOut } from "../../api/auth";
 import { useToast } from "../../ContextApi/Toastprovider";
+import { useChatRealtime } from "../../ContextApi/chatRealtime";
 import { removeUser } from "../../Store/userSlice";
+import HeaderMenu from "./HeaderMenu";
 
-const DEFAULT_PROFILE =
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400";
+const focus = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-300";
+const navLink = `flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-sm whitespace-nowrap text-gray-400 transition-colors hover:text-white ${focus}`;
+const menuLink = `flex min-h-11 items-center gap-3 rounded-xl px-3 text-slate-200 hover:bg-white/10 hover:text-white aria-[current=page]:bg-indigo-400/15 aria-[current=page]:text-indigo-100 ${focus}`;
 
-function NavBar() {
+const sections = [
+  { to: "/home", label: "Home", Icon: HomeOutlined },
+  { to: "/blogs", label: "Blogs", Icon: ReadOutlined },
+  { to: "/projects", label: "Projects", Icon: CodeOutlined },
+  { to: "/collaborations", label: "Collaborations", Icon: TeamOutlined },
+  { to: "/jobs", label: "Jobs", Icon: SolutionOutlined },
+  { to: "/connections", label: "Connection", Icon: UserOutlined, private: true },
+  { to: "/requests", label: "Requests", Icon: InboxOutlined, private: true },
+  { to: "/messages", label: "Messages", Icon: MessageOutlined, private: true },
+];
+
+function HeaderLinks({ signedIn, jobsActive, unread, mobile = false }) {
+  return sections.filter((item) => signedIn || !item.private).map(({ to, label, Icon }) => {
+    const home = to === "/home";
+    return (
+      <li key={to}>
+        <NavLink
+          to={home && !signedIn ? "/welcome" : to}
+          end={home}
+          className={({ isActive }) => {
+            const active = isActive || (to === "/jobs" && jobsActive);
+            return `${mobile ? menuLink : navLink} ${active ? (mobile ? "bg-indigo-400/15 !text-indigo-100" : "!text-indigo-400") : ""}`;
+          }}
+        >
+          <span aria-hidden="true" className={mobile ? "inline-flex" : "hidden lg:inline-flex"}>{createElement(Icon)}</span> {label}
+          {to === "/messages" && unread > 0 && <span aria-label={`${unread} unread messages`} className="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{unread > 99 ? "99+" : unread}</span>}
+        </NavLink>
+      </li>
+    );
+  });
+}
+
+export default function NavBar() {
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  const user = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
   const { addToast } = useToast();
+  const { unread } = useChatRealtime();
+  const jobsActive = /^\/(jobs|applications|employer|admin\/companies)(?:\/|$)/.test(pathname);
 
-  const user = useSelector((state) => state.user);
-  const photoUrl = user?.photoUrl || DEFAULT_PROFILE;
-
-  const handleLogout = async () => {
+  async function handleLogout() {
     if (isSigningOut) return;
-
     setIsSigningOut(true);
     try {
       await signOut();
       dispatch(removeUser());
-      navigate("/welcome");
-
-      addToast({
-        type: "success",
-        message: "Logged out successfully",
-      });
-    } catch (err) {
-      addToast({
-        type: "error",
-        message:
-          err?.response?.data?.message ||
-          err?.message ||
-          "Logout failed",
-      });
+      navigate("/welcome", { replace: true });
+      addToast({ type: "success", message: "Logged out successfully" });
+    } catch (error) {
+      addToast({ type: "error", message: error?.response?.data?.message || "Logout failed" });
     } finally {
       setIsSigningOut(false);
     }
-  };
-
-  const navItems = [
-    { to: "/home", label: "Home", icon: <HomeOutlined /> },
-    { to: "/connections", label: "Connections", icon: <TeamOutlined /> },
-    { to: "/requests", label: "Requests", icon: <UserAddOutlined /> },
-    { to: "/blogs", label: "Blogs", icon: <ReadOutlined /> },
-    { to: "/projects", label: "Projects", icon: <CodeOutlined /> },
-    { to: "/collaborations", label: "Collaborations", icon: <SolutionOutlined /> },
-  ];
+  }
 
   return (
-    <>
-      <div className="sticky top-0 z-50 border-b border-white/10 bg-gray-950">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          {/* LEFT */}
-         <div className="flex items-center gap-3">
-           <Link to={"/home"} >
-                <img
-                  src={star}
-                  alt="logo"
-                  className="h-14 w-14 rounded-full object-cover"
-                />
-              </Link>
-              
-          {/* <Link to="/home" className="text-lg font-bold hidden md:block">
-            <span className="text-white">Star</span>
-            <span className="ml-1 text-indigo-400">Nidus</span>
-          </Link> */}
-         </div>
-
-          {/* CENTER */}
-          <div className="hidden items-center gap-6 md:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`flex items-center gap-1 text-sm transition ${location.pathname === item.to
-                    ? "text-indigo-400"
-                    : "text-gray-400 hover:text-white"
-                  }`}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* RIGHT */}
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-gray-300 sm:block">
-              {user?.firstName || "User"}
-            </span>
-
-            <div className="dropdown dropdown-end">
-              <button tabIndex={0}>
-                <img
-                  src={photoUrl}
-                  alt="profile"
-                  className="h-10 w-10 rounded-full object-cover"
-                />
-              </button>
-
-              <ul className="menu dropdown-content z-[9999] mt-4 w-64 rounded-2xl border border-white/10 bg-gray-950/95 p-2 text-white shadow-2xl backdrop-blur-xl">
-                <li className="mb-1 px-2 py-2">
-                  <div className="rounded-xl bg-white/5 px-3 py-3">
-                    {/* <p className="truncate text-sm font-semibold text-white">
-                      {fullName}
-                    </p>
-                    <p className="truncate text-xs text-gray-400">
-                      {user?.role || "Developer"}
-                    </p> */}
-                    <p className="mt-1 truncate text-sm font-semibold text-white">
-                      {user?.emailId || "Manage your account"}
-                    </p>
-                  </div>
-                </li>
-
-                <li>
-                  <Link
-                    to="/profile"
-                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
-                  >
-                    <UserOutlined />
-                    Profile
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    to="/settings"
-                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
-                  >
-                    <SettingOutlined />
-                    Settings
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    to="/employer/jobs"
-                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
-                  >
-                    <BankOutlined />
-                    Manage jobs
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    to="/applications"
-                    className="flex items-center gap-3 rounded-xl hover:bg-white/10"
-                  >
-                    <FileTextOutlined />
-                    My Applications
-                  </Link>
-                </li>
-
-                <li className="mt-1 border-t border-white/10 pt-1">
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-3 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                    disabled={isSigningOut}
-                  >
-                    <LogoutOutlined />
-                    {isSigningOut ? "Logging out..." : "Logout"}
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* MOBILE SPEED DIAL */}
-      <div className="fixed bottom-6 right-6 md:hidden z-50">
-        <div className="fab fab-flower">
-
-          {/* MAIN BUTTON */}
-          <div
-            tabIndex={0}
-            role="button"
-            className="btn btn-circle btn-lg bg-indigo-500 text-white border-none shadow-lg"
+    <header className="fixed inset-x-0 top-0 z-40 bg-gray-950 shadow-[inset_0_-1px_0_rgba(255,255,255,0.10)]">
+      <div className="mx-auto grid h-[var(--app-header-height)] max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-[var(--page-gutter)]">
+        <nav aria-label="Main navigation" className="justify-self-start md:hidden">
+          <HeaderMenu
+            align="start"
+            label="Open navigation"
+            triggerClass={`flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-slate-200 hover:bg-white/5 ${focus}`}
+            trigger={<><MenuOutlined aria-hidden="true" /> Menu{unread > 0 && <span aria-label="Unread messages" className="size-2 rounded-full bg-indigo-400" />}</>}
           >
-            ☰
-          </div>
+            <HeaderLinks signedIn={Boolean(user)} jobsActive={jobsActive} unread={unread} mobile />
+          </HeaderMenu>
+        </nav>
 
-          {/* ACTION BUTTONS */}
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-label={item.label}
-              className={`btn btn-circle btn-lg 
-                 ${location.pathname === item.to
-                  ? "bg-indigo-500 text-white"
-                  : "bg-white/10 text-white backdrop-blur-md"} 
-                      border border-white/10 shadow-md`}
+        <Link to={user ? "/home" : "/welcome"} aria-label="StarNidus home" className={`w-fit rounded-full md:justify-self-start ${focus}`}>
+          <img src={star} alt="" className="size-12 rounded-full object-cover md:size-14" />
+        </Link>
+
+        <nav aria-label="Main navigation" className="hidden md:block">
+          <ul className="flex items-center justify-center gap-3 lg:gap-5">
+            <HeaderLinks signedIn={Boolean(user)} jobsActive={jobsActive} unread={unread} />
+          </ul>
+        </nav>
+
+        <div className="justify-self-end">
+          {user ? (
+            <HeaderMenu
+              label="Profile menu"
+              triggerClass={`flex min-h-11 items-center gap-2 rounded-xl px-1.5 text-sm text-slate-300 hover:bg-white/5 ${focus}`}
+              trigger={(
+                <>
+                  <span className="hidden max-w-24 truncate lg:block">{user.firstName}</span>
+                  <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-950 text-indigo-100">
+                    {user.photoUrl && failedPhoto !== user.photoUrl
+                      ? <img src={user.photoUrl} alt="" className="size-full object-cover" onError={() => setFailedPhoto(user.photoUrl)} />
+                      : <UserOutlined aria-hidden="true" />}
+                  </span>
+                  <span aria-hidden="true" className="hidden text-[9px] sm:inline-flex"><DownOutlined /></span>
+                </>
+              )}
             >
-              {item.icon}
-            </Link>
-          ))}
-
-          {/* PROFILE BUTTON */}
-          <Link
-            to="/profile"
-            className="btn btn-circle btn-lg bg-white/10 border border-white/10 shadow-md"
-          >
-            <img
-              src={photoUrl}
-              className="w-8 h-8 rounded-full object-cover"
-              alt=""
-            />
-          </Link>
-
+              <li><NavLink to="/profile" className={menuLink}><UserOutlined aria-hidden="true" /> Profile</NavLink></li>
+              <li><NavLink to="/blogs/me/posts/new" className={menuLink}><FileAddOutlined aria-hidden="true" /> Add blogs</NavLink></li>
+              <li><NavLink to="/projects/me/new" className={menuLink}><FolderAddOutlined aria-hidden="true" /> Add projects</NavLink></li>
+              <li><NavLink to="/collaborations/new" className={menuLink}><TeamOutlined aria-hidden="true" /> Create collaboration</NavLink></li>
+              <li><NavLink to="/settings" className={menuLink}><SettingOutlined aria-hidden="true" /> Settings</NavLink></li>
+              <li className="mt-1 border-t border-white/10 pt-1">
+                <button type="button" onClick={handleLogout} disabled={isSigningOut} className={`flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-red-300 hover:bg-red-500/10 disabled:opacity-60 ${focus}`}>
+                  <LogoutOutlined aria-hidden="true" /> {isSigningOut ? "Logging out..." : "Logout"}
+                </button>
+              </li>
+            </HeaderMenu>
+          ) : <Link to="/login" className={`rounded-xl px-3 py-2 text-sm font-semibold text-indigo-200 hover:bg-indigo-400/10 ${focus}`}>Sign in</Link>}
         </div>
       </div>
-    </>
+    </header>
   );
 }
-
-export default NavBar;

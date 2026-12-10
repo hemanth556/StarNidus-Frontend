@@ -53,7 +53,7 @@ export default function CompanyReviewDialog({ company, onReviewed, onCancel }) {
         event.preventDefault();
         if (!isPending) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-white/10 bg-gray-950 p-6 text-white shadow-2xl backdrop:bg-black/70 sm:p-8"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-gray-950 p-4 text-white shadow-2xl backdrop:bg-black/70 sm:p-8"
     >
       <h2 id={titleId} className="break-words text-2xl font-semibold">Review {company.legalName}</h2>
       <form onSubmit={handleSubmit} className="mt-5">

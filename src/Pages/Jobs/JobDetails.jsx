@@ -4,17 +4,20 @@ import ErrorState from "../../Components/Common/ErroeState";
 import Loader from "../../Components/Common/Loader/Loader";
 import PageNotFound from "../../Components/Common/PageNotFound";
 import useJob from "../../hooks/useJob";
+import useHomeReturn from "../../Routes/useHomeReturn";
 import { JobsLayout, RoleIcon, focus, panel } from "./JobsLayout";
 
 export default function JobDetails() {
   const { jobId } = useParams();
   const { state } = useLocation();
+  const homeReturn = useHomeReturn();
   const { job, error, isLoading, retry } = useJob(jobId);
   const jobsPath = { pathname: "/jobs", search: state?.jobsSearch ?? "" };
+  const returnLink = homeReturn ?? { backTo: jobsPath, backLabel: "All jobs" };
 
   if (isLoading) {
     return (
-      <JobsLayout backTo={jobsPath} backLabel="All jobs">
+      <JobsLayout {...returnLink}>
         <Loader type="skeleton" />
       </JobsLayout>
     );
@@ -24,7 +27,7 @@ export default function JobDetails() {
   if (error) return <ErrorState title="Could not load this job" onRetry={retry} />;
 
   return (
-    <JobsLayout backTo={jobsPath} backLabel="All jobs">
+    <JobsLayout {...returnLink}>
       <header className="mb-8 flex items-start gap-4 sm:mb-10">
         <RoleIcon />
         <div>

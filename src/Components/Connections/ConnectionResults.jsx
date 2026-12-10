@@ -10,6 +10,7 @@ import EmptyState from "../Common/EmptyState";
 import ErrorState from "../Common/ErroeState";
 import Loader from "../Common/Loader/Loader";
 import DeveloperProfileLink from "../Profile/DeveloperProfileLink";
+import StartChatButton from "../Chat/StartChatButton";
 import ConnectButton from "./ConnectButton";
 
 function PersonCard({ person, discover }) {
@@ -31,7 +32,7 @@ function PersonCard({ person, discover }) {
           </ul>
         )}
       </div>
-      {discover && <ConnectButton personId={person._id} status={person.connectionStatus} />}
+      {discover ? <ConnectButton personId={person._id} status={person.connectionStatus} /> : <StartChatButton personId={person._id} />}
     </li>
   );
 }

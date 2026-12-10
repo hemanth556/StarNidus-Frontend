@@ -9,10 +9,13 @@ import ErrorState from "../../Components/Common/ErroeState";
 import Loader from "../../Components/Common/Loader/Loader";
 import PageNotFound from "../../Components/Common/PageNotFound";
 import useProfileReturn from "../../Routes/useProfileReturn";
+import useHomeReturn from "../../Routes/useHomeReturn";
 import { JobsLayout, panel } from "../Jobs/JobsLayout";
 
 function BlogArticle({ slug }) {
   const profileReturn = useProfileReturn();
+  const homeReturn = useHomeReturn();
+  const origin = profileReturn ?? homeReturn;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
 
@@ -34,7 +37,7 @@ function BlogArticle({ slug }) {
   if (current?.error?.response?.status === 404) return <PageNotFound />;
 
   return (
-    <JobsLayout backTo={profileReturn?.backTo ?? "/blogs"} backLabel={profileReturn?.backLabel ?? "All blogs"} backState={profileReturn?.backState} photoBackdrop>
+    <JobsLayout backTo={origin?.backTo ?? "/blogs"} backLabel={origin?.backLabel ?? "All blogs"} backState={origin?.backState} photoBackdrop>
       {!current && <Loader type="connections" />}
       {current?.error && (
         <ErrorState

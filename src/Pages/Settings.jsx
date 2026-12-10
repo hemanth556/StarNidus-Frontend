@@ -1,12 +1,6 @@
 import { useMemo, useState } from "react";
-import {
-    LockOutlined,
-    DeleteOutlined,
-    EyeInvisibleOutlined,
-    EyeOutlined,
-    ArrowLeftOutlined,
-} from "@ant-design/icons";
-import { motion } from "framer-motion";
+import { DeleteOutlined, LockOutlined } from "@ant-design/icons";
+import { motion as Motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 import Button from "../Components/Common/Button";
@@ -144,20 +138,9 @@ export default function Settings() {
         <>
             <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-950 to-black px-4 py-10 text-white">
                 <div className="mx-auto max-w-4xl space-y-6">
-                    <div className="flex items-center justify-between">
-                        <button
-                            type="button"
-                            onClick={() => navigate(-1)}
-                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-gray-300 transition hover:border-white/20 hover:text-white"
-                        >
-                            <ArrowLeftOutlined />
-                            Settings
-                        </button>
+                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Settings</h1>
 
-
-                    </div>
-
-                    <motion.div
+                    <Motion.div
                         whileHover={{ y: -2 }}
                         className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-lg"
                     >
@@ -239,9 +222,9 @@ export default function Settings() {
                                 </Button>
                             </div>
                         </form>
-                    </motion.div>
+                    </Motion.div>
 
-                    <motion.div
+                    <Motion.div
                         whileHover={{ y: -2 }}
                         className="rounded-3xl border border-red-500/20 bg-red-500/5 p-6 backdrop-blur-lg"
                     >
@@ -287,7 +270,7 @@ export default function Settings() {
                                 </Button>
                             </div>
                         </div>
-                    </motion.div>
+                    </Motion.div>
                 </div>
             </div>
 

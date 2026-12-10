@@ -7,7 +7,7 @@ import {
   PlusOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -128,7 +128,7 @@ export default function EditProfile() {
         setSelectedFile(croppedFile);
         setPhotoPreview(previewUrl);
         handleCropClose();
-      } catch (error) {
+      } catch {
         addToast({
           type: "error",
           message: "Failed to crop image",
@@ -272,7 +272,7 @@ export default function EditProfile() {
         <div className="pointer-events-none absolute left-1/2 top-20 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-20 right-10 h-[260px] w-[260px] rounded-full bg-purple-500/10 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-5xl space-y-8 px-4 py-8 pb-28 sm:py-10">
+        <div className="relative z-10 mx-auto max-w-5xl space-y-6 px-[var(--page-gutter)] pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:space-y-8 sm:pt-10">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-gray-300 backdrop-blur-xl">
               <span className="h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_18px_rgba(99,102,241,0.8)]" />
@@ -289,7 +289,7 @@ export default function EditProfile() {
             </p>
           </div>
 
-          <motion.section
+          <Motion.section
             whileHover={{ y: -2 }}
             className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:p-6"
           >
@@ -304,20 +304,21 @@ export default function EditProfile() {
                     className="relative h-32 w-32 rounded-full border border-white/20 object-cover shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
                   />
 
-                  <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center rounded-full bg-black/65 text-white opacity-0 transition group-hover:opacity-100">
+                  <label className="absolute inset-x-2 bottom-2 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-black/75 px-3 text-white transition hover:bg-black focus-within:ring-2 focus-within:ring-indigo-300">
                     <CameraOutlined className="text-xl" />
-                    <span className="mt-1 text-xs">Change</span>
+                    <span className="text-xs">Change</span>
                     <input
                       type="file"
                       accept="image/*"
-                      className="hidden"
+                      aria-label="Change profile photo"
+                      className="sr-only"
                       onChange={handlePhotoChange}
                     />
                   </label>
                 </div>
               </div>
 
-              <div className="grid w-full flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid w-full min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
                 <InputField
                   label="First Name"
                   value={profileData.firstName}
@@ -358,9 +359,9 @@ export default function EditProfile() {
                 />
               </div>
             </div>
-          </motion.section>
+          </Motion.section>
 
-          <motion.section
+          <Motion.section
             whileHover={{ y: -2 }}
             className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
           >
@@ -384,9 +385,9 @@ export default function EditProfile() {
             <div className="mt-2 text-right text-xs text-gray-500">
               {profileData.about.length}/300
             </div>
-          </motion.section>
+          </Motion.section>
 
-          <motion.section
+          <Motion.section
             whileHover={{ y: -2 }}
             className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
           >
@@ -443,9 +444,9 @@ export default function EditProfile() {
                 Add
               </Button>
             </div>
-          </motion.section>
+          </Motion.section>
 
-          <motion.section
+          <Motion.section
             whileHover={{ y: -2 }}
             className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
           >
@@ -569,9 +570,9 @@ export default function EditProfile() {
                 </div>
               ))}
             </div>
-          </motion.section>
+          </Motion.section>
 
-          <motion.section
+          <Motion.section
             whileHover={{ y: -2 }}
             className="space-y-3 rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6"
           >
@@ -605,18 +606,18 @@ export default function EditProfile() {
               onChange={(value) => handleFieldChange("portfolio", value)}
               placeholder="https://yourportfolio.com"
             />
-          </motion.section>
+          </Motion.section>
         </div>
 
-        <div className="fixed bottom-0 left-0 z-40 flex w-full justify-center border-t border-white/10 bg-black/40 p-3 backdrop-blur-xl">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-white/10 bg-black/40 px-[var(--page-gutter)] pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl">
           <div className="flex w-full max-w-5xl justify-center gap-3">
-            <Button variant="default" onClick={() => navigate("/profile")}>
+            <Button variant="default" className="min-h-11 flex-1 sm:flex-none" onClick={() => navigate("/profile")}>
               Cancel
             </Button>
 
             <Button
               variant="accent"
-              className="bg-indigo-500"
+              className="min-h-11 flex-1 bg-indigo-500 sm:flex-none"
               onClick={handleSave}
               loading={isSaving}
               disabled={isSaving}

@@ -1,14 +1,16 @@
 const labels = {
+  home: "Back to home",
   blogs: "Back to blogs",
   projects: "Back to projects",
   collaborations: "Back to collaborations",
   connections: "Back to connections",
   requests: "Back to requests",
+  messages: "Back to messages",
 };
 
 export function getProfileOrigin(path) {
   if (typeof path !== "string") return null;
-  const match = path.match(/^\/(blogs|projects|collaborations|connections|requests)(?:\/[^/?#\\]+)*\/?(?:[?#].*)?$/);
+  const match = path.match(/^\/(home|blogs|projects|collaborations|connections|requests|messages)(?:\/[^/?#\\]+)*\/?(?:[?#].*)?$/);
   if (!match) return null;
   return { backTo: path, backLabel: labels[match[1]], state: { profileOrigin: path } };
 }

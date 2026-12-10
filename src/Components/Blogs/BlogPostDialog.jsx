@@ -26,7 +26,7 @@ export default function BlogPostDialog({ heading, children, confirmText, variant
         event.preventDefault();
         cancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-slate-700 bg-[#111521] p-6 text-white shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm sm:p-8"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-slate-700 bg-[#111521] p-4 text-white shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm sm:p-8"
     >
       <h2 id={`${id}-heading`} className="text-xl font-semibold">{heading}</h2>
       <p id={`${id}-description`} className="mt-3 text-sm leading-6 break-words text-slate-300">{children}</p>

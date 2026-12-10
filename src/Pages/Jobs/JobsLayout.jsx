@@ -2,6 +2,7 @@ import { ArrowLeftOutlined, CodeOutlined } from "@ant-design/icons";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import CarouselPhotoBackdrop from "../../Components/Common/CarouselPhotoBackdrop";
+import PageGlow from "../../Components/Common/PageGlow";
 
 export const panel =
   "rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl";
@@ -12,14 +13,11 @@ export function JobsLayout({ children, backTo, backLabel, backState, wide = fals
   const pageRef = useRef(null);
 
   return (
-    <main ref={pageRef} className="relative isolate min-h-[calc(100svh-4rem)] overflow-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-black text-white">
+    <main ref={pageRef} className="relative isolate min-h-[calc(100svh-var(--app-header-height,0rem))] overflow-clip bg-gradient-to-br from-gray-900 via-gray-950 to-black text-white group-data-[continuous-background=true]/section:bg-none">
       {photoBackdrop && <CarouselPhotoBackdrop scopeRef={pageRef} />}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.18),transparent_55%),radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.12),transparent_50%)]"
-      />
+      <PageGlow className="group-data-[continuous-background=true]/section:hidden" />
 
-      <div className={`mx-auto px-5 py-10 sm:px-8 sm:py-16 ${wide ? "max-w-[90rem]" : "max-w-6xl"}`}>
+      <div className={`mx-auto min-w-0 px-[var(--page-gutter)] pt-[var(--section-content-space,clamp(1.5rem,4vw,4rem))] pb-10 sm:pb-16 ${wide ? "max-w-[90rem]" : "max-w-6xl"}`}>
         {backTo && (
           <Link
             to={backTo}

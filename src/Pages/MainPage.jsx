@@ -2,6 +2,7 @@
 import { lazy, Suspense } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import NavBar from "../Components/Common/NavBar";
+import ChatRealtimeProvider from "../ContextApi/ChatRealtimeProvider";
 import { Outlet, useMatch } from "react-router-dom";
 import Loader from "../Components/Common/Loader/Loader";
 import { useLoader } from "../ContextApi/LoaderProvider";
@@ -30,37 +31,33 @@ function MainPage() {
   }
 
   return (
-    <div className="min-h-screen  bg-gradient-to-br from-gray-900 via-gray-950 to-black">
-      <NavBar />
+    <ChatRealtimeProvider>
+      <div className="min-h-dvh bg-gradient-to-br from-gray-900 via-gray-950 to-black pt-[var(--app-header-height)]">
+        <NavBar />
 
-      {celebration && !isPreviewPage && (
-        <Suspense fallback={null}>
-          <CelebrationModal
-            key={celebration.id}
-            firstName={firstName}
-            birthday={celebration.birthday}
-            anniversaryYears={celebration.anniversaryYears}
-            onDismiss={handleCelebrationDismissal}
-          />
-        </Suspense>
-      )}
-
-      {/* CONTENT AREA */}
-      <div className="relative min-h-[calc(100vh-64px)] overflow-hidden">
-        
-       
-        {loading && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-            <Loader />
-          </div>
+        {celebration && !isPreviewPage && (
+          <Suspense fallback={null}>
+            <CelebrationModal
+              key={celebration.id}
+              firstName={firstName}
+              birthday={celebration.birthday}
+              anniversaryYears={celebration.anniversaryYears}
+              onDismiss={handleCelebrationDismissal}
+            />
+          </Suspense>
         )}
 
-      
-        <div className="h-full overflow-y-auto">
+        <div className="relative min-h-[calc(100dvh-var(--app-header-height))]">
+          {loading && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+              <Loader />
+            </div>
+          )}
+
           <Outlet />
         </div>
       </div>
-    </div>
+    </ChatRealtimeProvider>
   );
 }
 

@@ -8,6 +8,11 @@ export async function getRequests(page, signal) {
   return response.data;
 }
 
+export async function getSentConnectionRequests(page, signal) {
+  const response = await Api.get("/connection/sent-requests", { params: { page }, signal });
+  return response.data;
+}
+
 export async function getConnections(page, signal) {
   const response = await Api.get("/connection/getConnections", {
     params: { page, limit: 10 },

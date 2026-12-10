@@ -11,6 +11,7 @@ import CollaborationSaveButton from "../../Components/Collaborations/Collaborati
 import DeveloperProfileLink from "../../Components/Profile/DeveloperProfileLink";
 import { linkClass, panelClass } from "../../Components/Collaborations/collaborationStyles";
 import useProfileReturn from "../../Routes/useProfileReturn";
+import useHomeReturn from "../../Routes/useHomeReturn";
 import { JobsLayout } from "../Jobs/JobsLayout";
 
 export default function CollaborationDetails() {
@@ -21,6 +22,8 @@ export default function CollaborationDetails() {
 function Opening({ id }) {
   const signedIn = useSelector((state) => state.user != null);
   const profileReturn = useProfileReturn();
+  const homeReturn = useHomeReturn();
+  const origin = profileReturn ?? homeReturn;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
   const refresh = () => setAttempt((current) => current + 1);
@@ -38,7 +41,7 @@ function Opening({ id }) {
   if (error?.response?.status === 404) return <PageNotFound />;
 
   return (
-    <JobsLayout backTo={profileReturn?.backTo ?? "/collaborations"} backLabel={profileReturn?.backLabel ?? "All collaborations"} backState={profileReturn?.backState} photoBackdrop>
+    <JobsLayout backTo={origin?.backTo ?? "/collaborations"} backLabel={origin?.backLabel ?? "All collaborations"} backState={origin?.backState} photoBackdrop>
       {!opening && !error && <Loader type="connections" />}
       {error && <ErrorState title="Could not load this collaboration" onRetry={refresh} height="min-h-[18rem]" />}
       {opening && (
@@ -48,7 +51,7 @@ function Opening({ id }) {
               <h1 className="text-3xl font-semibold tracking-tight break-words sm:text-5xl">{opening.title}</h1>
               {opening.authorName && <DeveloperProfileLink userId={opening.ownerId} className="mt-2 inline-block text-sm text-indigo-200">{opening.authorName}</DeveloperProfileLink>}
             </div>
-            {opening.own ? <Link to={`/collaborations/${id}/requests`} className="btn btn-outline rounded-xl border-indigo-400/40 text-indigo-200 hover:text-white">Review requests</Link> : <CollaborationSaveButton opening={opening} />}
+            {opening.own ? <Link to={`/collaborations/${id}/requests`} state={origin?.state} className="btn btn-outline rounded-xl border-indigo-400/40 text-indigo-200 hover:text-white">Review requests</Link> : <CollaborationSaveButton opening={opening} />}
           </header>
           {opening.photos?.length > 0 && <div className="overflow-hidden rounded-2xl border border-slate-700/65"><PostPhotoCarousel photos={opening.photos} /></div>}
           <p className="leading-7 break-words whitespace-pre-wrap text-slate-200">{opening.description}</p>

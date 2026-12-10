@@ -18,7 +18,7 @@ export default function CreateBlog() {
   });
 
   return (
-    <JobsLayout backTo="/blogs/me/posts" backLabel="My posts" wide>
+    <JobsLayout  backLabel="My posts" wide>
       <BlogDraftForm onSave={mutate} saving={isPending} error={error} />
     </JobsLayout>
   );

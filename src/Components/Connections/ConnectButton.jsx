@@ -31,7 +31,7 @@ export default function ConnectButton({ personId, status = "none", compact = fal
 
   if (!personId || current === "unavailable" || (compact && ["connected", "request_sent"].includes(current))) return null;
   if (current === "request_received") {
-    return <Link to="/requests" className={`shrink-0 rounded-lg border border-indigo-400/40 px-3 font-medium text-indigo-200 hover:bg-indigo-400/10 focus-visible:outline-2 ${compact ? "py-1.5 text-xs" : "py-2 text-sm"}`}>{compact ? "Respond" : "Respond in Requests"}</Link>;
+    return <Link to="/requests/connections" className={`shrink-0 rounded-lg border border-indigo-400/40 px-3 font-medium text-indigo-200 hover:bg-indigo-400/10 focus-visible:outline-2 ${compact ? "py-1.5 text-xs" : "py-2 text-sm"}`}>{compact ? "Respond" : "Respond in Requests"}</Link>;
   }
   if (current === "connected" || current === "request_sent") {
     return <span role="status" className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-slate-300">{current === "connected" ? "Connected" : "Request sent"}</span>;

@@ -3,9 +3,21 @@
   themes: all;
 }
 
+:root {
+  --app-header-height: 4rem;
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+}
+
 body {
   margin: 0;
-  
+}
+
+@media (max-width: 639px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
 }
 /* ONLY fix text visibility inside RangePicker */
 

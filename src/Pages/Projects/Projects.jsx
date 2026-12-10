@@ -1,5 +1,4 @@
 import { useCallback } from "react";
-import { useSelector } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
 import { listProjects } from "../../api/projects";
 import Button from "../../Components/Common/Button";
@@ -15,7 +14,6 @@ const navLink = `btn btn-outline rounded-xl border-white/20 bg-transparent text-
 const getNextPage = (page) => page.hasMore ? page.page + 1 : undefined;
 
 export default function Projects({ page = "public" }) {
-  const signedIn = useSelector((state) => state.user != null);
   const profileReturn = useProfileReturn();
   const [params] = useSearchParams();
   const yours = page === "mine";
@@ -23,14 +21,13 @@ export default function Projects({ page = "public" }) {
   const title = yours ? "My projects" : view === "saved" ? "Saved projects" : "Projects";
 
   return (
-    <JobsLayout backTo={profileReturn?.backTo ?? (page === "public" ? "/" : "/projects")} backLabel={profileReturn?.backLabel ?? (page === "public" ? "Home" : "All projects")} photoBackdrop={page === "public"}>
+    <JobsLayout backTo={profileReturn?.backTo ?? (page === "public" ? undefined : "/projects")} backLabel={profileReturn?.backLabel ?? "All projects"} backState={profileReturn?.backState} photoBackdrop={page === "public"}>
       <header className="mx-auto mb-6 flex max-w-2xl flex-wrap items-start justify-between gap-4">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-        {signedIn && (
+        {yours && (
           <nav aria-label="Project library" className="flex flex-wrap gap-2">
-            {page === "public" && <Link to="/projects/me" className={navLink}>My projects</Link>}
-            {view !== "saved" && <Link to="/projects/me/saved" state={profileReturn?.state} className={navLink}>Saved projects</Link>}
-            {view !== "saved" && <Link to="/projects/me/new" className={navLink}>New project</Link>}
+            <Link to="/projects/me/saved" state={profileReturn?.state} className={navLink}>Saved projects</Link>
+            <Link to="/projects/me/new" className={navLink}>New project</Link>
           </nav>
         )}
       </header>

@@ -12,6 +12,7 @@ import ProjectOverview from "../../Components/Projects/ProjectOverview";
 import useProject from "../../hooks/useProject";
 import useHiringReviewReturn from "../../Routes/useHiringReviewReturn";
 import useProfileReturn from "../../Routes/useProfileReturn";
+import useHomeReturn from "../../Routes/useHomeReturn";
 import { JobsLayout, panel } from "../Jobs/JobsLayout";
 
 function ProjectAccounts({ accounts }) {
@@ -37,12 +38,13 @@ function ProjectAccounts({ accounts }) {
 export default function ProjectDetails() {
   const { projectId } = useParams();
   const profileReturn = useProfileReturn();
+  const homeReturn = useHomeReturn();
   const review = useHiringReviewReturn();
   const { project, error, loading, retry } = useProject(projectId);
   if (error?.response?.status === 404) return <PageNotFound />;
 
   return (
-    <JobsLayout backTo={profileReturn?.backTo ?? review?.backTo ?? "/projects"} backLabel={profileReturn?.backLabel ?? review?.backLabel ?? "All projects"} backState={profileReturn ? profileReturn.backState : review?.backState} photoBackdrop>
+    <JobsLayout backTo={profileReturn?.backTo ?? review?.backTo ?? homeReturn?.backTo ?? "/projects"} backLabel={profileReturn?.backLabel ?? review?.backLabel ?? homeReturn?.backLabel ?? "All projects"} backState={profileReturn ? profileReturn.backState : review?.backState} photoBackdrop>
       {loading && <Loader type="connections" />}
       {error && <ErrorState title="Could not load this project" height="min-h-[18rem]" onRetry={retry} />}
       {project && (

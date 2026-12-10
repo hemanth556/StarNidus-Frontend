@@ -45,3 +45,8 @@ export async function getCollaborationRequests(id, page, signal, filters) {
   const response = await Api.get(path, { params: { page, ...filters }, signal });
   return response.data;
 }
+
+export async function getReceivedCollaborationRequests(page, signal) {
+  const response = await Api.get("/collaborations/me/requests/received", { params: { page }, signal });
+  return response.data;
+}

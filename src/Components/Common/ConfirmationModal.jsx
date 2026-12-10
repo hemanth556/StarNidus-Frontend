@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import Button from "./Button";
 
 const ConfirmModal = ({
@@ -18,7 +18,7 @@ const ConfirmModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
 
       {/* 🔥 Backdrop */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -27,14 +27,15 @@ const ConfirmModal = ({
       />
 
       {/* 🔥 Modal */}
-      <motion.div
+      <Motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ duration: 0.25 }}
-        className="relative z-10 w-[90%] max-w-md rounded-3xl 
-        border border-white/10 bg-white/5 backdrop-blur-xl
-        p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-white/5 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-6"
       >
 
         {/* ✨ Top accent line */}
@@ -50,7 +51,7 @@ const ConfirmModal = ({
         </p>
 
         {/* 🔹 Actions */}
-        <div className="flex justify-end gap-3 mt-6">
+        <div className="mt-6 flex flex-wrap justify-end gap-2 sm:gap-3">
 
           <Button
             variant="default"
@@ -71,7 +72,7 @@ const ConfirmModal = ({
 
         </div>
 
-      </motion.div>
+      </Motion.div>
     </div>
   );
 };

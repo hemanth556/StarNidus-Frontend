@@ -10,7 +10,7 @@ export default function ProjectEditPage() {
   const { project, error, loading, retry } = useProject(projectId, true);
 
   return (
-    <JobsLayout backTo="/projects/me" backLabel="My projects" wide>
+    <JobsLayout  backLabel="My projects" wide>
       {loading && <Loader type="connections" />}
       {error && <ErrorState title="Could not open the project" message={error.response?.data?.message} height="min-h-[18rem]" onRetry={error.response?.status === 404 ? undefined : retry} />}
       {!projectId && <ProjectEditor />}

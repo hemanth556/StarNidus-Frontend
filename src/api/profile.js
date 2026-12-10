@@ -5,6 +5,14 @@ export async function getProfileOverview(userId, signal) {
   return response.data;
 }
 
+export async function getProfileCollaborations(userId, page, signal) {
+  const response = await Api.get(`/profile/people/${encodeURIComponent(userId)}/collaborated`, {
+    params: { page },
+    signal,
+  });
+  return response.data;
+}
+
 export async function saveCelebrationDismissal(id) {
   await Api.patch("/profile/celebration/dismiss", { id });
 }

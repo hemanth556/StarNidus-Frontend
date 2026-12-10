@@ -44,7 +44,7 @@ export default function BlogComments({ postId, loadComments = getBlogComments, c
   }
 
   return (
-    <section ref={section} id="comments" aria-labelledby="comments-heading" className="scroll-mt-20 border-t border-white/10 pt-7">
+    <section ref={section} id="comments" aria-labelledby="comments-heading" className="scroll-mt-[calc(var(--app-header-height,0rem)+1rem)] border-t border-white/10 pt-7">
       <h2 id="comments-heading" className="mb-5 text-xl font-semibold">Comments</h2>
       {signedIn ? (
         <form onSubmit={submit} className="mb-6 space-y-3">

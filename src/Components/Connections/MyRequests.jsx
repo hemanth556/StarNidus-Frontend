@@ -128,16 +128,11 @@ export default function MyRequests() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-gray-900 via-gray-950 to-black px-4 py-10 text-white">
+    <div className="min-h-[calc(100svh-var(--app-header-height,4rem))] px-[var(--page-gutter)] pt-[var(--section-content-space,2.5rem)] pb-10 text-white">
       <div className="mx-auto w-full max-w-4xl">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-gray-300 backdrop-blur-xl">
-              <span className="h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_18px_rgba(99,102,241,0.8)]" />
-              Match Requests
-            </div>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Connection Requests
             </h1>
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { WarningOutlined } from "@ant-design/icons";
 import Button from "./Button";
 
@@ -11,11 +11,11 @@ const ErrorState = ({
   onRetry,
 }) => {
   return (
-    <div className={`relative flex  ${height} items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-black px-6 text-white`}>
+    <div className={`relative flex ${height} items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-black px-6 text-white group-data-[continuous-background=true]/section:bg-none`}>
       <div className="absolute left-1/2 top-1/3 h-[380px] w-[380px] -translate-x-1/2 rounded-full bg-red-500/10 blur-3xl" />
 
       <div className="relative z-10 text-center">
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 16, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.35 }}
@@ -28,26 +28,26 @@ const ErrorState = ({
             </div>
           </div>
 
-          <motion.h2
+          <Motion.h2
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
             className="text-2xl font-semibold tracking-wide"
           >
             {title}
-          </motion.h2>
+          </Motion.h2>
 
-          <motion.p
+          <Motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.14 }}
             className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-400"
           >
             {message}
-          </motion.p>
+          </Motion.p>
 
           {onRetry && (
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -60,9 +60,9 @@ const ErrorState = ({
               >
                 {actionText}
               </Button>
-            </motion.div>
+            </Motion.div>
           )}
-        </motion.div>
+        </Motion.div>
       </div>
     </div>
   );

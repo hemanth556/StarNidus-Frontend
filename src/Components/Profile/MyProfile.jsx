@@ -6,6 +6,7 @@ import { JobsLayout } from "../../Pages/Jobs/JobsLayout";
 import useHiringReviewReturn from "../../Routes/useHiringReviewReturn";
 import { getProfileOrigin } from "../../Routes/profileOrigin";
 import ConnectButton from "../Connections/ConnectButton";
+import StartChatButton from "../Chat/StartChatButton";
 import ErrorState from "../Common/ErroeState";
 import Loader from "../Common/Loader/Loader";
 import PageNotFound from "../Common/PageNotFound";
@@ -50,15 +51,16 @@ function DeveloperProfile({ profileId, own, searchParams }) {
   if (current?.error?.response?.status === 404) return <PageNotFound />;
 
   const profilePath = own ? "/profile" : `/profile/${encodeURIComponent(profileId)}`;
+  const connectionStatus = current?.data?.connectionStatus;
 
   return (
-    <JobsLayout backTo={returnTo?.backTo ?? (own ? "/home" : "/connections")} backLabel={returnTo?.backLabel ?? (own ? "Home" : "Connections")} backState={returnTo?.backState}>
+    <JobsLayout  backLabel={returnTo?.backLabel ?? (own ? "Home" : "Connections")} backState={returnTo?.backState}>
       <div className="mx-auto max-w-5xl space-y-5">
         {!current && <Loader type="connections" />}
         {current?.error && <ErrorState title="Could not load this profile" height="min-h-[18rem]" onRetry={() => setAttempt((value) => value + 1)} />}
         {current?.data && (
           <>
-            <ProfileHeader profile={current.data.profile} stats={current.data.stats} own={own} profilePath={profilePath} reviewState={returnTo?.state} action={!own && <ConnectButton personId={profileId} status={current.data.connectionStatus} />} />
+            <ProfileHeader profile={current.data.profile} stats={current.data.stats} own={own} profilePath={profilePath} reviewState={returnTo?.state} action={!own && (connectionStatus === "connected" ? <StartChatButton personId={profileId} /> : <ConnectButton personId={profileId} status={connectionStatus} />)} />
             <ProfileExperience experience={current.data.profile.experience} />
             <ProfileWork profileId={profileId} profilePath={profilePath} own={own} searchParams={searchParams} reviewState={returnTo?.state} />
           </>

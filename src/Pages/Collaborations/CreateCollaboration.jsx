@@ -56,7 +56,7 @@ export default function CreateCollaboration() {
   }
 
   return (
-    <JobsLayout backTo="/collaborations" backLabel="All collaborations">
+    <JobsLayout  backLabel="All collaborations">
       <div className="mx-auto max-w-4xl space-y-6">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">New collaboration</h1>
         <form onSubmit={previewPublication} className="space-y-5">

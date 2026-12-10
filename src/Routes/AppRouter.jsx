@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import MainPage from '../Pages/MainPage'
 import Login from '../Components/AuthComponents/Login'
 import SignUp from '../Components/AuthComponents/SignUp'
@@ -8,17 +9,20 @@ import { useSelector } from 'react-redux'
 import Home from '../Pages/Home'
 import Testing from '../Pages/Testing'
 import MyProfile from '../Components/Profile/MyProfile'
-import MyRequests from '../Components/Connections/MyRequests'
 import MyConnections from '../Components/Connections/MyConnections'
 import EditProfile from '../Components/Profile/EditProfile'
 import Settings from '../Pages/Settings'
-import UserCards from '../Components/Common/Usercard/FeedCards'
 import { protectedBlogRoutes, publicBlogRoutes } from './BlogRoutes'
 import { protectedCollaborationRoutes, publicCollaborationRoutes } from './CollaborationRoutes'
-import { protectedJobRoutes, publicJobRoutes } from './JobRoutes'
+import { jobRoutes } from './JobRoutes'
 import { protectedProjectRoutes, publicProjectRoutes } from './ProjectRoutes'
 import { getJobApplicationIntent } from './jobApplicationIntent'
 import { getProfileLoginState, getProfileOrigin } from './profileOrigin'
+import RequireUser from './RequireUser'
+import { requestRoutes } from './RequestRoutes'
+import Loader from '../Components/Common/Loader/Loader'
+
+const Chat = lazy(() => import('../Pages/Chat'))
 
 function LoginRoute({ isLoggedIn }) {
     const { state } = useLocation()
@@ -51,31 +55,25 @@ function AppRouter() {
             <Route path='/login' element={<LoginRoute isLoggedIn={isLoggedIn} />} />
             <Route path='/signup' element={<SignUp/>}/>
             <Route path="/welcome" element={<HeroSection/>} />
-            {publicJobRoutes}
-            {publicBlogRoutes}
-            {publicProjectRoutes}
-            {publicCollaborationRoutes}
-
-
-            {/* protectedRoutes */}
-            <Route
-                path='/'
-                element={
-                    isLoggedIn ? <MainPage /> : <Navigate to="/welcome" />
-                }
-            >
-                <Route path='home' element={<Home/>}/>
-                <Route path='profile' element={<MyProfile/>}/>
-                <Route path='profile/:userId' element={<MyProfile/>}/>
-                <Route path='edit-profile' element={<EditProfile/>}/>
-                <Route path='settings' element={<Settings/>}/>
-                <Route path='connections' element={<MyConnections/>}/>
-                <Route path='requests' element={<MyRequests/>}/>
-                {protectedJobRoutes}
-                {protectedBlogRoutes}
-                {protectedProjectRoutes}
-                {protectedCollaborationRoutes}
-                <Route path='testing' element={<Testing/>}/>
+            <Route element={<MainPage />}>
+                {jobRoutes}
+                {publicBlogRoutes}
+                {publicProjectRoutes}
+                {publicCollaborationRoutes}
+                <Route element={<RequireUser />}>
+                    <Route path='home' element={<Home/>}/>
+                    <Route path='profile' element={<MyProfile/>}/>
+                    <Route path='profile/:userId' element={<MyProfile/>}/>
+                    <Route path='edit-profile' element={<EditProfile/>}/>
+                    <Route path='settings' element={<Settings/>}/>
+                    <Route path='connections' element={<MyConnections/>}/>
+                    <Route path='messages/:conversationId?' element={<Suspense fallback={<Loader />}><Chat /></Suspense>}/>
+                    {requestRoutes}
+                    {protectedBlogRoutes}
+                    {protectedProjectRoutes}
+                    {protectedCollaborationRoutes}
+                    <Route path='testing' element={<Testing/>}/>
+                </Route>
             </Route>
 
           <Route path='*' element={<PageNotFound/>} />

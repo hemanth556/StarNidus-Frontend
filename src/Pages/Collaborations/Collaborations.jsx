@@ -12,10 +12,9 @@ import CollaborationSaveButton from "../../Components/Collaborations/Collaborati
 import { roleStatus, linkClass, nextPage } from "../../Components/Collaborations/collaborationStyles";
 import usePaginatedList from "../../hooks/usePaginatedList";
 import useProfileReturn from "../../Routes/useProfileReturn";
-import { JobsLayout, focus } from "../Jobs/JobsLayout";
+import { JobsLayout } from "../Jobs/JobsLayout";
 
 const titles = { public: "Collaborations", yours: "My collaborations", saved: "Saved collaborations" };
-const navClass = `btn btn-outline rounded-xl border-white/20 bg-transparent text-slate-200 hover:border-indigo-400/60 hover:text-white ${focus}`;
 
 export default function Collaborations({ view = "public" }) {
   const userId = useSelector((state) => state.user?._id);
@@ -28,17 +27,9 @@ export default function Collaborations({ view = "public" }) {
   const openings = [...new Map(pages.flatMap(({ data }) => data.map((opening) => [opening.postId, opening]))).values()];
 
   return (
-    <JobsLayout backTo={profileReturn?.backTo ?? (view === "public" ? "/" : "/collaborations")} backLabel={profileReturn?.backLabel ?? (view === "public" ? "Home" : "All collaborations")} backState={profileReturn?.backState}>
-      <header className="mx-auto mb-7 flex max-w-3xl flex-wrap justify-between gap-4">
+    <JobsLayout backTo={profileReturn?.backTo ?? (view === "public" ? undefined : "/collaborations")} backLabel={profileReturn?.backLabel ?? "All collaborations"} backState={profileReturn?.backState}>
+      <header className="mx-auto mb-7 max-w-3xl">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{titles[view]}</h1>
-        {userId && (
-          <nav aria-label="Collaboration library" className="flex flex-wrap gap-2">
-            {view === "public" && <Link to="/collaborations/me" className={navClass}>My collaborations</Link>}
-            <Link to="/collaborations/me/requests" className={navClass}>My requests</Link>
-            {!saved && <Link to="/collaborations/me/saved" className={navClass}>Saved collaborations</Link>}
-            <Link to="/collaborations/new" className={navClass}>New collaboration</Link>
-          </nav>
-        )}
       </header>
       <section aria-label="Collaboration openings" aria-busy={isLoading || isFetchingNextPage} className="mx-auto max-w-3xl space-y-6">
         {isLoading && <Loader type="connections" />}
@@ -58,7 +49,7 @@ export default function Collaborations({ view = "public" }) {
                 </ul>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <Link to={`/collaborations/${opening.postId}`} state={profileReturn?.state} className={linkClass}>{own ? "Manage roles" : "View collaboration"}</Link>
-                  {own ? <Link to={`/collaborations/${opening.postId}/requests`} className={linkClass}>Review requests</Link> : <CollaborationSaveButton opening={opening} onUnsave={saved ? refetch : undefined} />}
+                  {own ? <Link to={`/collaborations/${opening.postId}/requests`} state={profileReturn?.state} className={linkClass}>Review requests</Link> : <CollaborationSaveButton opening={opening} onUnsave={saved ? refetch : undefined} />}
                 </div>
               </div>
             )} />

@@ -1,28 +1,29 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import EmptyState from "../../Components/Common/EmptyState";
 import ErrorState from "../../Components/Common/ErroeState";
 import Loader from "../../Components/Common/Loader/Loader";
 import CreateJobForm from "../../Components/Jobs/CreateJobForm";
 import useHiringCompanies from "../../hooks/useHiringCompanies";
-import { JobsLayout, panel } from "./JobsLayout";
+import { JobsLayout, focus, panel } from "./JobsLayout";
 
 export default function CreateJob() {
   const { current, retry } = useHiringCompanies();
   const [searchParams] = useSearchParams();
   const companyId = searchParams.get("company");
-  const dashboardPath = companyId
-    ? `/employer/jobs?company=${encodeURIComponent(companyId)}`
-    : "/employer/jobs";
-
   return (
-    <JobsLayout backTo={dashboardPath} backLabel="Manage jobs">
-      <header className="mb-8">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Create a job
-        </h1>
-        <p className="mt-3 max-w-xl leading-7 text-gray-300">
-          Describe the role and the work you’d like applicants to show.
-        </p>
+    <JobsLayout>
+      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            Create a job
+          </h1>
+          <p className="mt-3 max-w-xl leading-7 text-gray-300">
+            Describe the role and the work you’d like applicants to show.
+          </p>
+        </div>
+        <Link to="/employer/verification" className={`rounded-2xl border border-indigo-400/30 bg-indigo-400/10 px-5 py-3 text-sm font-semibold text-indigo-200 hover:border-indigo-400/60 ${focus}`}>
+          Company verification
+        </Link>
       </header>
 
       {!current && <Loader type="skeleton" />}
